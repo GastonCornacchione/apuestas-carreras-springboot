@@ -1,0 +1,228 @@
+package ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Pago;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.estados.EstadoCarrera;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.estados.EstadoCarreraDefinida;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observable;
+
+public class Carrera extends Observable {
+
+    private final String id;
+    private final String nombre;
+    private final LocalDateTime fechaHora;
+    private EstadoCarrera estado;
+    private Participacion ganador;
+    private LocalDateTime fechaHoraFinalizacion;
+    private final List<Participacion> participaciones = new ArrayList<>();
+    private final List<Dividendo> dividendos = new ArrayList<>();
+    private final List<Dividendo> dividendosFinales = new ArrayList<>();
+    private final List<Apuesta> apuestas = new ArrayList<>();
+    private final List<Pago> pagos = new ArrayList<>();
+    private double comision;
+
+    public Carrera(String id, String nombre, LocalDateTime fechaHora) {
+        this.id = id;
+        this.nombre = nombre;
+        this.fechaHora = fechaHora;
+        this.estado = new EstadoCarreraDefinida();
+    }
+
+    public void agregarParticipacion(Participacion participacion) {
+        participaciones.add(participacion);
+    }
+
+    public void agregarDividendo(Dividendo dividendo) {
+        dividendos.add(dividendo);
+        actualizarEstadoPorDividendos();
+    }
+
+    public void agregarDividendo(Participacion participacion, Dividendo dividendo) {
+        participacion.asignarDividendo(dividendo);
+        agregarDividendo(dividendo);
+    }
+
+    public Apuesta registrarApuesta(Apuesta apuesta) {
+        validarApuesta(apuesta);
+        apuesta.getJugador().debitar(apuesta.calcularCosto());
+        agregarApuesta(apuesta);
+        recalcularDividendos();
+        actualizarEstadoPorDividendos();
+        return apuesta;
+    }
+
+    public void marcarDividendoValido(Dividendo dividendo) {
+        dividendo.marcarValido();
+        actualizarEstadoPorDividendos();
+    }
+
+    public void marcarDividendoInvalido(Dividendo dividendo) {
+        dividendo.marcarInvalido();
+        actualizarEstadoPorDividendos();
+    }
+
+    public void abrir() {
+        estado = estado.abrir(this);
+        actualizarEstadoPorDividendos();
+    }
+
+    public void cerrar() {
+        estado = estado.cerrar(this);
+    }
+
+    public void finalizar(Participacion ganador) {
+        estado = estado.finalizar(this, ganador);
+        liquidarApuestasGanadoras();
+    }
+
+    public boolean permiteApuestas() {
+        return estado.permiteApuestas();
+    }
+
+    public boolean admiteApuestas() {
+        return permiteApuestas();
+    }
+
+    public boolean estaFinalizada() {
+        return estado.estaFinalizada();
+    }
+
+    public boolean tieneTodosLosDividendosValidos() {
+        return !dividendos.isEmpty() && dividendos.stream().allMatch(Dividendo::esValido);
+    }
+
+    public boolean tieneAlgunDividendoInvalido() {
+        return dividendos.stream().anyMatch(dividendo -> !dividendo.esValido());
+    }
+
+    public void fijarDividendosFinales() {
+        dividendosFinales.clear();
+        dividendosFinales.addAll(dividendos.stream().map(Dividendo::copiar).toList());
+        participaciones.forEach(Participacion::fijarDividendoFinal);
+    }
+
+    public void recalcularDividendos() {
+        double totalApostado = calcularTotalApostado();
+        participaciones.forEach(participacion -> participacion.recalcularDividendo(totalApostado, comision));
+    }
+
+    public double calcularTotalApostado() {
+        return apuestas.stream().mapToDouble(Apuesta::getMonto).sum();
+    }
+
+    public void definirComision(double comision) {
+        this.comision = comision;
+    }
+
+    public void asignarGanador(Participacion ganador) {
+        this.ganador = ganador;
+    }
+
+    public void asignarFechaHoraFinalizacion(LocalDateTime fechaHoraFinalizacion) {
+        this.fechaHoraFinalizacion = fechaHoraFinalizacion;
+    }
+
+    private void actualizarEstadoPorDividendos() {
+        estado = estado.actualizarPorDividendos(this);
+    }
+
+    private void validarApuesta(Apuesta apuesta) {
+        validarMonto(apuesta);
+        validarPermiteApuestas();
+        validarSaldo(apuesta);
+    }
+
+    private void validarMonto(Apuesta apuesta) {
+        if (apuesta.getMonto() < 1) {
+            throw new NegocioException("Monto inválido");
+        }
+    }
+
+    private void validarPermiteApuestas() {
+        if (!permiteApuestas()) {
+            throw new NegocioException("Esta carrera ya no recibe apuestas");
+        }
+    }
+
+    private void validarSaldo(Apuesta apuesta) {
+        if (!apuesta.getJugador().tieneSaldoSuficiente(apuesta.calcularCosto())) {
+            throw new NegocioException("Saldo insuficiente");
+        }
+    }
+
+    private void agregarApuesta(Apuesta apuesta) {
+        apuestas.add(apuesta);
+        apuesta.getParticipacion().registrarApuesta(apuesta);
+        apuesta.getJugador().agregarApuesta(apuesta);
+    }
+
+    private void liquidarApuestasGanadoras() {
+        apuestas.stream().filter(Apuesta::esGanadora).forEach(this::pagar);
+    }
+
+    private void pagar(Apuesta apuesta) {
+        Pago pago = crearPago(apuesta);
+        apuesta.asociarPago(pago);
+        apuesta.getJugador().acreditar(pago.getImporte().doubleValue());
+        pagos.add(pago);
+    }
+
+    private Pago crearPago(Apuesta apuesta) {
+        String idPago = "P" + (pagos.size() + 1);
+        return new Pago(idPago, apuesta, BigDecimal.valueOf(apuesta.calcularPago()), LocalDateTime.now());
+    }
+
+    public String getId() {
+        return id;
+    }
+
+    public String getNombre() {
+        return nombre;
+    }
+
+    public LocalDateTime getFechaHora() {
+        return fechaHora;
+    }
+
+    public EstadoCarrera getEstado() {
+        return estado;
+    }
+
+    public Participacion getGanador() {
+        return ganador;
+    }
+
+    public LocalDateTime getFechaHoraFinalizacion() {
+        return fechaHoraFinalizacion;
+    }
+
+    public List<Participacion> getParticipaciones() {
+        return List.copyOf(participaciones);
+    }
+
+    public List<Dividendo> getDividendos() {
+        return List.copyOf(dividendos);
+    }
+
+    public List<Dividendo> getDividendosFinales() {
+        return List.copyOf(dividendosFinales);
+    }
+
+    public List<Apuesta> getApuestas() {
+        return List.copyOf(apuestas);
+    }
+
+    public List<Pago> getPagos() {
+        return List.copyOf(pagos);
+    }
+
+    public double getComision() {
+        return comision;
+    }
+}
