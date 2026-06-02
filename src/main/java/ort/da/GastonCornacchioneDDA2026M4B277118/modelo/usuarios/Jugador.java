@@ -6,6 +6,7 @@ import java.util.List;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.EventoSistema;
 
 public class Jugador extends Usuario {
 
@@ -24,10 +25,12 @@ public class Jugador extends Usuario {
     public void debitar(double monto) {
         validarSaldoSuficiente(monto);
         saldo = saldo.subtract(BigDecimal.valueOf(monto));
+        notificarSaldoActualizado();
     }
 
     public void acreditar(double monto) {
         saldo = saldo.add(BigDecimal.valueOf(monto));
+        notificarSaldoActualizado();
     }
 
     public boolean tieneSaldoSuficiente(double monto) {
@@ -54,5 +57,9 @@ public class Jugador extends Usuario {
 
     public List<Apuesta> getApuestas() {
         return List.copyOf(apuestas);
+    }
+
+    private void notificarSaldoActualizado() {
+        notificar(new EventoSistema(EventoSistema.SALDO_ACTUALIZADO, this));
     }
 }

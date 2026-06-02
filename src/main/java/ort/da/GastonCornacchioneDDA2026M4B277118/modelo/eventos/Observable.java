@@ -15,8 +15,8 @@ public abstract class Observable {
         observadores.remove(observador);
     }
 
-    protected void notificar(EventoSistema evento) {
-        observadores.forEach(observador -> observador.actualizar(evento));
+    protected void notificar(Object evento) {
+        List.copyOf(observadores).forEach(observador -> observador.actualizar(evento));
     }
 
     public List<Observador> getObservadores() {

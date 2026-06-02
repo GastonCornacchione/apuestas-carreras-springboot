@@ -10,6 +10,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Pago;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.estados.EstadoCarrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.estados.EstadoCarreraDefinida;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.EventoSistema;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observable;
 
 public class Carrera extends Observable {
@@ -52,6 +53,7 @@ public class Carrera extends Observable {
         validarApuesta(apuesta);
         apuesta.getJugador().debitar(apuesta.calcularCosto());
         agregarApuesta(apuesta);
+        notificarEvento(EventoSistema.APUESTA_REGISTRADA);
         recalcularDividendos();
         actualizarEstadoPorDividendos();
         return apuesta;
@@ -70,15 +72,18 @@ public class Carrera extends Observable {
     public void abrir() {
         estado = estado.abrir(this);
         actualizarEstadoPorDividendos();
+        notificarEvento(EventoSistema.CARRERA_ABIERTA);
     }
 
     public void cerrar() {
         estado = estado.cerrar(this);
+        notificarEvento(EventoSistema.CARRERA_CERRADA);
     }
 
     public void finalizar(Participacion ganador) {
         estado = estado.finalizar(this, ganador);
         liquidarApuestasGanadoras();
+        notificarEvento(EventoSistema.CARRERA_FINALIZADA);
     }
 
     public boolean permiteApuestas() {
@@ -110,6 +115,7 @@ public class Carrera extends Observable {
     public void recalcularDividendos() {
         double totalApostado = calcularTotalApostado();
         participaciones.forEach(participacion -> participacion.recalcularDividendo(totalApostado, comision));
+        notificarEvento(EventoSistema.DIVIDENDOS_ACTUALIZADOS);
     }
 
     public double calcularTotalApostado() {
@@ -171,11 +177,16 @@ public class Carrera extends Observable {
         apuesta.asociarPago(pago);
         apuesta.getJugador().acreditar(pago.getImporte().doubleValue());
         pagos.add(pago);
+        notificar(new EventoSistema(EventoSistema.PAGO_REALIZADO, pago));
     }
 
     private Pago crearPago(Apuesta apuesta) {
         String idPago = "P" + (pagos.size() + 1);
         return new Pago(idPago, apuesta, BigDecimal.valueOf(apuesta.calcularPago()), LocalDateTime.now());
+    }
+
+    private void notificarEvento(String nombre) {
+        notificar(new EventoSistema(nombre, this));
     }
 
     public String getId() {

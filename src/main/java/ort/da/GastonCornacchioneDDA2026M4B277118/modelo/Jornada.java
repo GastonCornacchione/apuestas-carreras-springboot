@@ -5,8 +5,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.EventoSistema;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observable;
 
-public class Jornada {
+public class Jornada extends Observable {
 
     private final String id;
     private final String nombre;
@@ -21,6 +23,8 @@ public class Jornada {
 
     public void agregarCarrera(Carrera carrera) {
         carreras.add(carrera);
+        carrera.agregarObservador(evento -> notificarJornadaActualizada());
+        notificarJornadaActualizada();
     }
 
     public String getId() {
@@ -37,5 +41,9 @@ public class Jornada {
 
     public List<Carrera> getCarreras() {
         return List.copyOf(carreras);
+    }
+
+    private void notificarJornadaActualizada() {
+        notificar(new EventoSistema(EventoSistema.JORNADA_ACTUALIZADA, this));
     }
 }

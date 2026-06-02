@@ -1,34 +1,37 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos;
 
-import java.time.LocalDateTime;
-
 public class EventoSistema {
 
-    private final String tipo;
-    private final Object origen;
-    private final String mensaje;
-    private final LocalDateTime momento;
+    public static final String CARRERA_ABIERTA = "CARRERA_ABIERTA";
+    public static final String CARRERA_CERRADA = "CARRERA_CERRADA";
+    public static final String CARRERA_FINALIZADA = "CARRERA_FINALIZADA";
+    public static final String APUESTA_REGISTRADA = "APUESTA_REGISTRADA";
+    public static final String DIVIDENDOS_ACTUALIZADOS = "DIVIDENDOS_ACTUALIZADOS";
+    public static final String SALDO_ACTUALIZADO = "SALDO_ACTUALIZADO";
+    public static final String PAGO_REALIZADO = "PAGO_REALIZADO";
+    public static final String JORNADA_ACTUALIZADA = "JORNADA_ACTUALIZADA";
 
-    public EventoSistema(String tipo, Object origen, String mensaje, LocalDateTime momento) {
-        this.tipo = tipo;
+    private final String nombre;
+    private final Object origen;
+
+    public EventoSistema(String nombre, Object origen) {
+        this.nombre = nombre;
         this.origen = origen;
-        this.mensaje = mensaje;
-        this.momento = momento;
+    }
+
+    public boolean es(String nombre) {
+        return this.nombre.equals(nombre);
+    }
+
+    public String getNombre() {
+        return nombre;
     }
 
     public String getTipo() {
-        return tipo;
+        return nombre;
     }
 
     public Object getOrigen() {
         return origen;
-    }
-
-    public String getMensaje() {
-        return mensaje;
-    }
-
-    public LocalDateTime getMomento() {
-        return momento;
     }
 }

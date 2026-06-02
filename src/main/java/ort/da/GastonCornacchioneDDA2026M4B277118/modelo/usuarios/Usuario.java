@@ -1,6 +1,8 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios;
 
-public abstract class Usuario {
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observable;
+
+public abstract class Usuario extends Observable {
 
     private final String id;
     private final String nombreUsuario;
