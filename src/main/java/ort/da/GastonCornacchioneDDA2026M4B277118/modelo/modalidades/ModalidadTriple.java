@@ -23,11 +23,20 @@ public class ModalidadTriple extends ModalidadApuesta {
         return apuesta.getMonto() * dividendoFinal(apuesta) * multiplicador(apuesta);
     }
 
+    @Override
+    public double calcularPagoPotencial(Apuesta apuesta) {
+        return apuesta.getMonto() * dividendoActual(apuesta) * multiplicador(apuesta);
+    }
+
     private double multiplicador(Apuesta apuesta) {
         return apuesta.getParticipacion().calcularTotalApostado() < 100000 ? 2 : 3;
     }
 
     private double dividendoFinal(Apuesta apuesta) {
         return apuesta.getParticipacion().obtenerFactorDividendoFinal();
+    }
+
+    private double dividendoActual(Apuesta apuesta) {
+        return apuesta.getParticipacion().obtenerFactorDividendoActual();
     }
 }

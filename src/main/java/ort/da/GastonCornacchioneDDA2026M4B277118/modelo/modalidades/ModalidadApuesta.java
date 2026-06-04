@@ -16,6 +16,8 @@ public abstract class ModalidadApuesta {
 
     public abstract double calcularPago(Apuesta apuesta);
 
+    public abstract double calcularPagoPotencial(Apuesta apuesta);
+
     public String getNombre() {
         return nombre;
     }

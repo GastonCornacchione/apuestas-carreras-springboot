@@ -1,10 +1,15 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.fachada;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroJugadorDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Hipodromo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
@@ -13,6 +18,9 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadApuesta;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadSimple;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadSuper;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadTriple;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
@@ -30,6 +38,7 @@ public class Fachada {
     private final CarreraServicio carreraServicio;
     private final ApuestaServicio apuestaServicio;
     private final SesionUsuario sesionUsuario;
+    private final List<ModalidadApuesta> modalidades;
 
     public Fachada() {
         this.hipodromo = new Hipodromo();
@@ -38,6 +47,8 @@ public class Fachada {
         this.carreraServicio = new CarreraServicio();
         this.apuestaServicio = new ApuestaServicio();
         this.sesionUsuario = new SesionUsuario();
+        this.modalidades = new ArrayList<>(List.of(new ModalidadSimple(), new ModalidadTriple(),
+                new ModalidadSuper()));
     }
 
     public Administrador registrarAdministrador(String id, String nombreUsuario, String nombreCompleto) {
@@ -46,10 +57,33 @@ public class Fachada {
         return administrador;
     }
 
+    public Administrador registrarAdministrador(String id, String nombreUsuario, String nombreCompleto,
+            String contrasenia) {
+        Administrador administrador = usuarioServicio.crearAdministrador(id, nombreUsuario, nombreCompleto,
+                contrasenia);
+        hipodromo.agregarUsuario(administrador);
+        return administrador;
+    }
+
     public Jugador registrarJugador(String id, String nombreUsuario, String nombreCompleto, BigDecimal saldoInicial) {
         Jugador jugador = usuarioServicio.crearJugador(id, nombreUsuario, nombreCompleto, saldoInicial);
         hipodromo.agregarUsuario(jugador);
         return jugador;
+    }
+
+    public Jugador registrarJugador(String id, String nombreUsuario, String nombreCompleto, String contrasenia,
+            BigDecimal saldoInicial) {
+        Jugador jugador = usuarioServicio.crearJugador(id, nombreUsuario, nombreCompleto, contrasenia, saldoInicial);
+        hipodromo.agregarUsuario(jugador);
+        return jugador;
+    }
+
+    public Administrador loginAdministrador(String nombreUsuario, String contrasenia) {
+        return usuarioServicio.autenticarAdministrador(hipodromo.getUsuarios(), nombreUsuario, contrasenia);
+    }
+
+    public Jugador loginJugador(String nombreUsuario, String contrasenia) {
+        return usuarioServicio.autenticarJugador(hipodromo.getUsuarios(), nombreUsuario, contrasenia);
     }
 
     public Jornada crearJornada(String id, String nombre, LocalDate fecha) {
@@ -81,16 +115,42 @@ public class Fachada {
         return carreraServicio.agregarDividendo(carrera, participacion, modalidad, factor);
     }
 
+    public TableroAdministradorDTO obtenerTableroAdministrador(Jornada jornadaSeleccionada) {
+        Jornada jornada = jornadaSeleccionada != null ? jornadaSeleccionada : obtenerJornadaActual();
+        return jornadaServicio.construirTableroAdministrador(jornada);
+    }
+
+    public Jornada obtenerJornadaActual() {
+        return jornadaServicio.obtenerJornadaActual(hipodromo.getJornadas());
+    }
+
+    public Jornada obtenerJornadaAnterior(Jornada actual) {
+        return jornadaServicio.obtenerJornadaAnterior(hipodromo.getJornadas(), actual);
+    }
+
+    public Jornada obtenerJornadaSiguiente(Jornada actual) {
+        return jornadaServicio.obtenerJornadaSiguiente(hipodromo.getJornadas(), actual);
+    }
+
+    public TableroJugadorDTO obtenerTableroJugador(Jugador jugador) {
+        return apuestaServicio.construirTableroJugador(jugador, hipodromo.getJornadas(), modalidades);
+    }
+
     public void abrirCarrera(Carrera carrera) {
-        carreraServicio.abrir(carrera);
+        carreraServicio.abrirCarrera(carrera);
     }
 
     public void cerrarCarrera(Carrera carrera) {
-        carreraServicio.cerrar(carrera);
+        carreraServicio.cerrarCarrera(carrera);
     }
 
     public void finalizarCarrera(Carrera carrera, Participacion ganador) {
-        carreraServicio.finalizar(carrera, ganador);
+        carreraServicio.finalizarCarrera(carrera, ganador);
+    }
+
+    public void finalizarCarrera(Carrera carrera, int numeroParticipanteGanador) {
+        Participacion ganador = carreraServicio.buscarParticipacionPorNumero(carrera, numeroParticipanteGanador);
+        carreraServicio.finalizarCarrera(carrera, ganador);
     }
 
     public void marcarDividendoValido(Carrera carrera, Dividendo dividendo) {
@@ -104,6 +164,21 @@ public class Fachada {
     public Apuesta crearApuesta(String id, Jugador jugador, Carrera carrera, ModalidadApuesta modalidad,
             List<Participacion> selecciones, BigDecimal importe) {
         return apuestaServicio.crearApuesta(id, jugador, carrera, modalidad, selecciones, importe);
+    }
+
+    public ConfirmacionApuestaDTO iniciarApuesta(Jugador jugador, Carrera carrera, int numeroParticipante,
+            String nombreModalidad, double monto) {
+        Participacion participacion = carreraServicio.buscarParticipacionPorNumero(carrera, numeroParticipante);
+        ModalidadApuesta modalidad = buscarModalidadPorNombre(nombreModalidad);
+        return apuestaServicio.iniciarApuesta(jugador, carrera, participacion, modalidad, monto);
+    }
+
+    public void confirmarApuesta(Jugador jugador, Apuesta apuestaEnCurso, String contrasenia) {
+        apuestaServicio.confirmarApuesta(jugador, apuestaEnCurso, contrasenia);
+    }
+
+    public void cancelarApuesta(Apuesta apuestaEnCurso) {
+        apuestaServicio.cancelarApuesta(apuestaEnCurso);
     }
 
     public void iniciarSesion(Usuario usuario) {
@@ -128,5 +203,20 @@ public class Fachada {
 
     public List<Jornada> getJornadas() {
         return hipodromo.getJornadas();
+    }
+
+    public List<ModalidadApuesta> getModalidades() {
+        return List.copyOf(modalidades);
+    }
+
+    public void agregarModalidad(ModalidadApuesta modalidad) {
+        modalidades.add(modalidad);
+    }
+
+    private ModalidadApuesta buscarModalidadPorNombre(String nombreModalidad) {
+        return modalidades.stream()
+                .filter(modalidad -> modalidad.getNombre().equalsIgnoreCase(nombreModalidad))
+                .findFirst()
+                .orElseThrow(() -> new NegocioException("No existe modalidad con ese nombre"));
     }
 }

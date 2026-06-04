@@ -22,4 +22,9 @@ public class ModalidadSimple extends ModalidadApuesta {
     public double calcularPago(Apuesta apuesta) {
         return apuesta.getMonto() * apuesta.getParticipacion().obtenerFactorDividendoFinal();
     }
+
+    @Override
+    public double calcularPagoPotencial(Apuesta apuesta) {
+        return apuesta.getMonto() * apuesta.getParticipacion().obtenerFactorDividendoActual();
+    }
 }

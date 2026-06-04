@@ -50,6 +50,10 @@ public class Apuesta {
         return modalidad.calcularPago(this);
     }
 
+    public double calcularPagoPotencial() {
+        return modalidad.calcularPagoPotencial(this);
+    }
+
     public boolean esGanadora() {
         return esGanadora(carrera.getGanador());
     }

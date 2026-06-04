@@ -54,6 +54,10 @@ public class Participacion {
         return requerirDividendoFinal().getFactor().doubleValue();
     }
 
+    public double obtenerFactorDividendoActual() {
+        return requerirDividendo().getFactor().doubleValue();
+    }
+
     private Dividendo requerirDividendo() {
         if (dividendo == null) {
             throw new NegocioException("No hay dividendo definido para la participacion.");

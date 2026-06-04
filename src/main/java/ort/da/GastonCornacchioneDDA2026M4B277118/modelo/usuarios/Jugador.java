@@ -18,6 +18,12 @@ public class Jugador extends Usuario {
         this.saldo = saldoInicial;
     }
 
+    public Jugador(String id, String nombreUsuario, String nombreCompleto,
+            String contrasenia, BigDecimal saldoInicial) {
+        super(id, nombreUsuario, nombreCompleto, contrasenia);
+        this.saldo = saldoInicial;
+    }
+
     public void agregarApuesta(Apuesta apuesta) {
         apuestas.add(apuesta);
     }

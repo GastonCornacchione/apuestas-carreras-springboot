@@ -24,6 +24,12 @@ public class ModalidadSuper extends ModalidadApuesta {
         return apuesta.getMonto() * dividendoFinal * multiplicador(dividendoFinal);
     }
 
+    @Override
+    public double calcularPagoPotencial(Apuesta apuesta) {
+        double dividendoActual = apuesta.getParticipacion().obtenerFactorDividendoActual();
+        return apuesta.getMonto() * dividendoActual * multiplicador(dividendoActual);
+    }
+
     private double multiplicador(double dividendoFinal) {
         return dividendoFinal >= 2 ? 3 : 4;
     }

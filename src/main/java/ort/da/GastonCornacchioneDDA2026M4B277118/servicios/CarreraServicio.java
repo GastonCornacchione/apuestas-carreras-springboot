@@ -3,6 +3,8 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Caballo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
@@ -39,15 +41,38 @@ public class CarreraServicio {
     }
 
     public void abrir(Carrera carrera) {
-        carrera.abrir();
+        abrirCarrera(carrera);
     }
 
     public void cerrar(Carrera carrera) {
-        carrera.cerrar();
+        cerrarCarrera(carrera);
     }
 
     public void finalizar(Carrera carrera, Participacion ganador) {
+        finalizarCarrera(carrera, ganador);
+    }
+
+    public void abrirCarrera(Carrera carrera) {
+        carrera.abrir();
+    }
+
+    public void cerrarCarrera(Carrera carrera) {
+        carrera.cerrar();
+    }
+
+    public void finalizarCarrera(Carrera carrera, Participacion ganador) {
         carrera.finalizar(ganador);
+    }
+
+    public Participacion buscarParticipacionPorNumero(Carrera carrera, int numero) {
+        return carrera.getParticipaciones().stream()
+                .filter(participacion -> participacion.getNumero() == numero)
+                .findFirst()
+                .orElseThrow(() -> new NegocioException("No existe participante con ese numero"));
+    }
+
+    public GestionCarreraDTO construirGestionCarrera(Carrera carrera) {
+        return new GestionCarreraDTO(carrera);
     }
 
     public void marcarDividendoValido(Carrera carrera, Dividendo dividendo) {

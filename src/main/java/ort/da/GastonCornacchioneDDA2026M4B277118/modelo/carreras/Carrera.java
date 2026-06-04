@@ -122,6 +122,18 @@ public class Carrera extends Observable {
         return apuestas.stream().mapToDouble(Apuesta::getMonto).sum();
     }
 
+    public double calcularTotalPagado() {
+        return pagos.stream().mapToDouble(pago -> pago.getImporte().doubleValue()).sum();
+    }
+
+    public double calcularTotalComisiones() {
+        return comision;
+    }
+
+    public double calcularBalance() {
+        return calcularTotalApostado() - calcularTotalPagado();
+    }
+
     public void definirComision(double comision) {
         this.comision = comision;
     }

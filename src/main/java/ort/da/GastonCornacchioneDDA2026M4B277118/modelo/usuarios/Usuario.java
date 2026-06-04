@@ -7,11 +7,21 @@ public abstract class Usuario extends Observable {
     private final String id;
     private final String nombreUsuario;
     private final String nombreCompleto;
+    private final String contrasenia;
 
     protected Usuario(String id, String nombreUsuario, String nombreCompleto) {
+        this(id, nombreUsuario, nombreCompleto, nombreUsuario);
+    }
+
+    protected Usuario(String id, String nombreUsuario, String nombreCompleto, String contrasenia) {
         this.id = id;
         this.nombreUsuario = nombreUsuario;
         this.nombreCompleto = nombreCompleto;
+        this.contrasenia = contrasenia;
+    }
+
+    public boolean tieneContrasenia(String contrasenia) {
+        return this.contrasenia != null && this.contrasenia.equals(contrasenia);
     }
 
     public String getId() {
