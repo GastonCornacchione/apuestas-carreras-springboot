@@ -6,6 +6,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
@@ -31,6 +32,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.JornadaServicio;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.UsuarioServicio;
 
+@Component
 public class Fachada {
 
     private final Hipodromo hipodromo;

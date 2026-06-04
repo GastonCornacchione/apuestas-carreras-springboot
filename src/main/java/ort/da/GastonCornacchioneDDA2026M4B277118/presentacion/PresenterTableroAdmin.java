@@ -61,6 +61,54 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
         }
     }
 
+    public void cargarCarreraSeleccionada() {
+        try {
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void abrirCarrera() {
+        try {
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            fachada.abrirCarrera(carrera);
+            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void cerrarCarrera() {
+        try {
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            fachada.cerrarCarrera(carrera);
+            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void finalizarCarrera(int numeroParticipanteGanador) {
+        try {
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
+            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void logout() {
+        try {
+            sesion.cerrar();
+            vista.mostrar(null);
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
     @Override
     public void actualizar(Object evento) {
         cargarTablero();
