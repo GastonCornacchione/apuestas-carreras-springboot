@@ -28,11 +28,23 @@ public class ApuestaServicio {
         return carrera.registrarApuesta(apuesta);
     }
 
+    public Apuesta prepararApuesta(Jugador jugador, Carrera carrera, Participacion participacion,
+            ModalidadApuesta modalidad, double monto) {
+        return new Apuesta(generarId(carrera), jugador, carrera, participacion,
+                modalidad, BigDecimal.valueOf(monto), LocalDateTime.now());
+    }
+
+    public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso) {
+        validarApuestaEnCurso(apuestaEnCurso);
+        return new ConfirmacionApuestaDTO(apuestaEnCurso.getId(), apuestaEnCurso.getCarrera().getNombre(),
+                apuestaEnCurso.getParticipacion().getNumero(), apuestaEnCurso.getParticipacion().getCaballo().getNombre(),
+                apuestaEnCurso.getModalidad().getNombre(), apuestaEnCurso.getMonto(), apuestaEnCurso.calcularCosto(),
+                apuestaEnCurso.calcularPagoPotencial());
+    }
+
     public ConfirmacionApuestaDTO iniciarApuesta(Jugador jugador, Carrera carrera, Participacion participacion,
             ModalidadApuesta modalidad, double monto) {
-        Apuesta apuestaEnCurso = new Apuesta(generarId(carrera), jugador, carrera, participacion,
-                modalidad, BigDecimal.valueOf(monto), LocalDateTime.now());
-        return new ConfirmacionApuestaDTO(apuestaEnCurso);
+        return construirConfirmacionApuesta(prepararApuesta(jugador, carrera, participacion, modalidad, monto));
     }
 
     public void confirmarApuesta(Jugador jugador, Apuesta apuestaEnCurso, String contrasenia) {

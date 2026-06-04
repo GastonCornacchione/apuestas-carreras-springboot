@@ -1,0 +1,79 @@
+package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
+
+import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+
+public class PresenterTableroAdmin extends Presenter implements Observador {
+
+    private Jornada jornadaObservada;
+
+    public PresenterTableroAdmin(Fachada fachada, Vista vista, SesionUsuario sesion) {
+        super(fachada, vista, sesion);
+    }
+
+    public void cargarTablero() {
+        try {
+            Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
+            sesion.setJornadaSeleccionada(jornada);
+            observarJornada(jornada);
+            vista.mostrar(fachada.obtenerTableroAdministrador(jornada));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void avanzarJornada() {
+        try {
+            Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
+            Jornada siguiente = fachada.obtenerJornadaSiguiente(actual);
+            if (siguiente != null) {
+                sesion.setJornadaSeleccionada(siguiente);
+            }
+            cargarTablero();
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void retrocederJornada() {
+        try {
+            Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
+            Jornada anterior = fachada.obtenerJornadaAnterior(actual);
+            if (anterior != null) {
+                sesion.setJornadaSeleccionada(anterior);
+            }
+            cargarTablero();
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    public void seleccionarCarrera(int idCarrera) {
+        try {
+            Carrera carrera = fachada.buscarCarreraPorNumero(sesion.requerirJornadaSeleccionada(), idCarrera);
+            sesion.setCarreraSeleccionada(carrera);
+            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
+    @Override
+    public void actualizar(Object evento) {
+        cargarTablero();
+    }
+
+    private void observarJornada(Jornada jornada) {
+        if (jornadaObservada == jornada) {
+            return;
+        }
+        if (jornadaObservada != null) {
+            jornadaObservada.quitarObservador(this);
+        }
+        jornadaObservada = jornada;
+        jornadaObservada.agregarObservador(this);
+    }
+}

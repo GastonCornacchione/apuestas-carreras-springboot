@@ -1,10 +1,8 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.dto;
 
-import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
-
 public class ConfirmacionApuestaDTO {
 
-    private final Apuesta apuestaEnCurso;
+    private final String id;
     private final String nombreCarrera;
     private final int numeroParticipante;
     private final String nombreCaballo;
@@ -13,23 +11,20 @@ public class ConfirmacionApuestaDTO {
     private final double costo;
     private final double posiblePago;
 
-    public ConfirmacionApuestaDTO(Apuesta apuestaEnCurso) {
-        this.apuestaEnCurso = apuestaEnCurso;
-        this.nombreCarrera = apuestaEnCurso.getCarrera().getNombre();
-        this.numeroParticipante = apuestaEnCurso.getParticipacion().getNumero();
-        this.nombreCaballo = apuestaEnCurso.getParticipacion().getCaballo().getNombre();
-        this.nombreModalidad = apuestaEnCurso.getModalidad().getNombre();
-        this.monto = apuestaEnCurso.getMonto();
-        this.costo = apuestaEnCurso.calcularCosto();
-        this.posiblePago = apuestaEnCurso.calcularPagoPotencial();
+    public ConfirmacionApuestaDTO(String id, String nombreCarrera, int numeroParticipante,
+            String nombreCaballo, String nombreModalidad, double monto, double costo, double posiblePago) {
+        this.id = id;
+        this.nombreCarrera = nombreCarrera;
+        this.numeroParticipante = numeroParticipante;
+        this.nombreCaballo = nombreCaballo;
+        this.nombreModalidad = nombreModalidad;
+        this.monto = monto;
+        this.costo = costo;
+        this.posiblePago = posiblePago;
     }
 
-    public Apuesta getApuestaEnCurso() {
-        return apuestaEnCurso;
-    }
-
-    public Apuesta getApuesta() {
-        return apuestaEnCurso;
+    public String getId() {
+        return id;
     }
 
     public String getNombreCarrera() {

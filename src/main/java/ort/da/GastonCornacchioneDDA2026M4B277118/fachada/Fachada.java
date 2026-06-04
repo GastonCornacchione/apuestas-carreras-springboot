@@ -1,12 +1,13 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.fachada;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroJugadorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
@@ -136,6 +137,36 @@ public class Fachada {
         return apuestaServicio.construirTableroJugador(jugador, hipodromo.getJornadas(), modalidades);
     }
 
+    public GestionCarreraDTO obtenerGestionCarrera(Carrera carrera) {
+        return carreraServicio.construirGestionCarrera(carrera);
+    }
+
+    public Carrera buscarCarreraPorNumero(Jornada jornada, int numeroCarrera) {
+        if (jornada == null || numeroCarrera < 1 || numeroCarrera > jornada.getCarreras().size()) {
+            throw new NegocioException("No hay carrera seleccionada");
+        }
+        return jornada.getCarreras().get(numeroCarrera - 1);
+    }
+
+    public List<Carrera> obtenerCarrerasApostables() {
+        List<Carrera> carrerasApostables = hipodromo.getJornadas().stream()
+                .flatMap(jornada -> jornada.getCarreras().stream())
+                .filter(Carrera::admiteApuestas)
+                .toList();
+        if (carrerasApostables.isEmpty()) {
+            throw new NegocioException("No hay carreras abiertas");
+        }
+        return carrerasApostables;
+    }
+
+    public Carrera buscarCarreraApostablePorNumero(int numeroCarrera) {
+        List<Carrera> carrerasApostables = obtenerCarrerasApostables();
+        if (numeroCarrera < 1 || numeroCarrera > carrerasApostables.size()) {
+            throw new NegocioException("No hay carrera seleccionada");
+        }
+        return carrerasApostables.get(numeroCarrera - 1);
+    }
+
     public void abrirCarrera(Carrera carrera) {
         carreraServicio.abrirCarrera(carrera);
     }
@@ -168,9 +199,19 @@ public class Fachada {
 
     public ConfirmacionApuestaDTO iniciarApuesta(Jugador jugador, Carrera carrera, int numeroParticipante,
             String nombreModalidad, double monto) {
+        return construirConfirmacionApuesta(prepararApuesta(jugador, carrera, numeroParticipante, nombreModalidad,
+                monto));
+    }
+
+    public Apuesta prepararApuesta(Jugador jugador, Carrera carrera, int numeroParticipante,
+            String nombreModalidad, double monto) {
         Participacion participacion = carreraServicio.buscarParticipacionPorNumero(carrera, numeroParticipante);
         ModalidadApuesta modalidad = buscarModalidadPorNombre(nombreModalidad);
-        return apuestaServicio.iniciarApuesta(jugador, carrera, participacion, modalidad, monto);
+        return apuestaServicio.prepararApuesta(jugador, carrera, participacion, modalidad, monto);
+    }
+
+    public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso) {
+        return apuestaServicio.construirConfirmacionApuesta(apuestaEnCurso);
     }
 
     public void confirmarApuesta(Jugador jugador, Apuesta apuestaEnCurso, String contrasenia) {

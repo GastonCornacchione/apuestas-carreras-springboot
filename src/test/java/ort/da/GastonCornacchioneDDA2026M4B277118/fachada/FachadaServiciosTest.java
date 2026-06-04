@@ -169,8 +169,7 @@ class FachadaServiciosTest {
         fachada.marcarDividendoValido(escenario.carrera(), escenario.dividendoPrimera());
         fachada.marcarDividendoValido(escenario.carrera(), escenario.dividendoSegunda());
         fachada.abrirCarrera(escenario.carrera());
-        Apuesta apuestaEnCurso = fachada.iniciarApuesta(jugador, escenario.carrera(), 1, "Simple", 100)
-                .getApuestaEnCurso();
+        Apuesta apuestaEnCurso = fachada.prepararApuesta(jugador, escenario.carrera(), 1, "Simple", 100);
 
         NegocioException exception = assertThrows(NegocioException.class,
                 () -> fachada.confirmarApuesta(jugador, apuestaEnCurso, "mal"));
