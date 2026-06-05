@@ -29,7 +29,6 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.ApuestaServicio;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.CarreraServicio;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.JornadaServicio;
-import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.UsuarioServicio;
 
 @Component
@@ -40,7 +39,6 @@ public class Fachada {
     private final JornadaServicio jornadaServicio;
     private final CarreraServicio carreraServicio;
     private final ApuestaServicio apuestaServicio;
-    private final SesionUsuario sesionUsuario;
     private final List<ModalidadApuesta> modalidades;
 
     public Fachada() {
@@ -49,7 +47,6 @@ public class Fachada {
         this.jornadaServicio = new JornadaServicio();
         this.carreraServicio = new CarreraServicio();
         this.apuestaServicio = new ApuestaServicio();
-        this.sesionUsuario = new SesionUsuario();
         this.modalidades = new ArrayList<>(List.of(new ModalidadSimple(), new ModalidadTriple(),
                 new ModalidadSuper()));
     }
@@ -97,6 +94,7 @@ public class Fachada {
 
     public Carrera crearCarrera(Jornada jornada, String id, String nombre, LocalDateTime fechaHora) {
         Carrera carrera = carreraServicio.crearCarrera(id, nombre, fechaHora);
+        carrera.definirPorcentajeComision(hipodromo.getPorcentajeComision());
         jornadaServicio.agregarCarrera(jornada, carrera);
         return carrera;
     }
@@ -222,18 +220,6 @@ public class Fachada {
 
     public void cancelarApuesta(Apuesta apuestaEnCurso) {
         apuestaServicio.cancelarApuesta(apuestaEnCurso);
-    }
-
-    public void iniciarSesion(Usuario usuario) {
-        sesionUsuario.iniciar(usuario);
-    }
-
-    public void cerrarSesion() {
-        sesionUsuario.cerrar();
-    }
-
-    public Usuario requerirUsuarioActual() {
-        return sesionUsuario.requerirUsuarioActual();
     }
 
     public Hipodromo getHipodromo() {

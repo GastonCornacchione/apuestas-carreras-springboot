@@ -26,7 +26,7 @@ public class Carrera extends Observable {
     private final List<Dividendo> dividendosFinales = new ArrayList<>();
     private final List<Apuesta> apuestas = new ArrayList<>();
     private final List<Pago> pagos = new ArrayList<>();
-    private double comision;
+    private double porcentajeComision;
 
     public Carrera(String id, String nombre, LocalDateTime fechaHora) {
         this.id = id;
@@ -114,6 +114,7 @@ public class Carrera extends Observable {
 
     public void recalcularDividendos() {
         double totalApostado = calcularTotalApostado();
+        double comision = calcularTotalComisiones();
         participaciones.forEach(participacion -> participacion.recalcularDividendo(totalApostado, comision));
         notificarEvento(EventoSistema.DIVIDENDOS_ACTUALIZADOS);
     }
@@ -127,7 +128,7 @@ public class Carrera extends Observable {
     }
 
     public double calcularTotalComisiones() {
-        return comision;
+        return calcularTotalApostado() * porcentajeComision;
     }
 
     public double calcularBalance() {
@@ -135,7 +136,11 @@ public class Carrera extends Observable {
     }
 
     public void definirComision(double comision) {
-        this.comision = comision;
+        this.porcentajeComision = comision;
+    }
+
+    public void definirPorcentajeComision(double porcentajeComision) {
+        this.porcentajeComision = porcentajeComision;
     }
 
     public void asignarGanador(Participacion ganador) {
@@ -153,6 +158,7 @@ public class Carrera extends Observable {
     private void validarApuesta(Apuesta apuesta) {
         validarMonto(apuesta);
         validarPermiteApuestas();
+        validarDividendo(apuesta);
         validarSaldo(apuesta);
     }
 
@@ -172,6 +178,10 @@ public class Carrera extends Observable {
         if (!apuesta.getJugador().tieneSaldoSuficiente(apuesta.calcularCosto())) {
             throw new NegocioException("Saldo insuficiente");
         }
+    }
+
+    private void validarDividendo(Apuesta apuesta) {
+        apuesta.getParticipacion().validarDividendoDefinido();
     }
 
     private void agregarApuesta(Apuesta apuesta) {
@@ -246,6 +256,10 @@ public class Carrera extends Observable {
     }
 
     public double getComision() {
-        return comision;
+        return calcularTotalComisiones();
+    }
+
+    public double getPorcentajeComision() {
+        return porcentajeComision;
     }
 }

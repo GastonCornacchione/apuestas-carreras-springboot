@@ -21,7 +21,8 @@ public abstract class Usuario extends Observable {
     }
 
     public boolean tieneContrasenia(String contrasenia) {
-        return this.contrasenia != null && this.contrasenia.equals(contrasenia);
+        return this.contrasenia != null && contrasenia != null && !contrasenia.isEmpty()
+                && this.contrasenia.equals(contrasenia);
     }
 
     public String getId() {

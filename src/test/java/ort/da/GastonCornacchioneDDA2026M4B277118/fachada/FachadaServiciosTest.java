@@ -94,9 +94,9 @@ class FachadaServiciosTest {
 
         assertEquals(LocalDate.now(), tablero.getFechaJornada());
         assertEquals(200, tablero.getTotalApostado(), DELTA);
-        assertEquals(200, tablero.getTotalPagado(), DELTA);
-        assertEquals(0, tablero.getTotalComisiones(), DELTA);
-        assertEquals(0, tablero.getBalance(), DELTA);
+        assertEquals(180, tablero.getTotalPagado(), DELTA);
+        assertEquals(20, tablero.getTotalComisiones(), DELTA);
+        assertEquals(20, tablero.getBalance(), DELTA);
         assertEquals(2, tablero.getCantidadCarreras());
         assertEquals(1, tablero.getCantidadCarrerasFinalizadas());
         assertEquals(1, tablero.getCantidadCarrerasFaltantes());
