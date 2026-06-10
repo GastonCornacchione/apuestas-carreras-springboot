@@ -138,7 +138,7 @@ public class Fachada {
     }
 
     public GestionCarreraDTO obtenerGestionCarrera(Carrera carrera) {
-        return carreraServicio.construirGestionCarrera(carrera);
+        return carreraServicio.construirGestionCarrera(carrera, buscarNumeroCarrera(carrera));
     }
 
     public Carrera buscarCarreraPorNumero(Jornada jornada, int numeroCarrera) {
@@ -211,7 +211,8 @@ public class Fachada {
     }
 
     public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso) {
-        return apuestaServicio.construirConfirmacionApuesta(apuestaEnCurso);
+        return apuestaServicio.construirConfirmacionApuesta(apuestaEnCurso,
+                buscarNumeroCarrera(apuestaEnCurso.getCarrera()));
     }
 
     public void confirmarApuesta(Jugador jugador, Apuesta apuestaEnCurso, String contrasenia) {
@@ -238,6 +239,10 @@ public class Fachada {
         return List.copyOf(modalidades);
     }
 
+    public void definirPorcentajeComision(double porcentajeComision) {
+        hipodromo.definirPorcentajeComision(porcentajeComision);
+    }
+
     public void agregarModalidad(ModalidadApuesta modalidad) {
         modalidades.add(modalidad);
     }
@@ -247,5 +252,13 @@ public class Fachada {
                 .filter(modalidad -> modalidad.getNombre().equalsIgnoreCase(nombreModalidad))
                 .findFirst()
                 .orElseThrow(() -> new NegocioException("No existe modalidad con ese nombre"));
+    }
+
+    private int buscarNumeroCarrera(Carrera carrera) {
+        return hipodromo.getJornadas().stream()
+                .filter(jornada -> jornada.getCarreras().contains(carrera))
+                .mapToInt(jornada -> jornada.getCarreras().indexOf(carrera) + 1)
+                .findFirst()
+                .orElse(0);
     }
 }

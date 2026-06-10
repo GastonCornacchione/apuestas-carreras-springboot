@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadApuesta;
@@ -16,19 +17,18 @@ public class Apuesta {
     private final Carrera carrera;
     private final Participacion participacion;
     private final ModalidadApuesta modalidad;
-    private final List<Participacion> selecciones;
     private final BigDecimal importe;
     private final LocalDateTime fechaHora;
     private Pago pago;
 
     public Apuesta(String id, Jugador jugador, Carrera carrera, ModalidadApuesta modalidad,
             List<Participacion> selecciones, BigDecimal importe, LocalDateTime fechaHora) {
+        validarSeleccionUnica(selecciones);
         this.id = id;
         this.jugador = jugador;
         this.carrera = carrera;
         this.participacion = selecciones.getFirst();
         this.modalidad = modalidad;
-        this.selecciones = List.copyOf(selecciones);
         this.importe = importe;
         this.fechaHora = fechaHora;
     }
@@ -83,7 +83,7 @@ public class Apuesta {
     }
 
     public List<Participacion> getSelecciones() {
-        return selecciones;
+        return List.of(participacion);
     }
 
     public BigDecimal getImporte() {
@@ -100,5 +100,11 @@ public class Apuesta {
 
     public Pago getPago() {
         return pago;
+    }
+
+    private void validarSeleccionUnica(List<Participacion> selecciones) {
+        if (selecciones == null || selecciones.size() != 1 || selecciones.getFirst() == null) {
+            throw new NegocioException("La apuesta debe tener exactamente una participacion");
+        }
     }
 }

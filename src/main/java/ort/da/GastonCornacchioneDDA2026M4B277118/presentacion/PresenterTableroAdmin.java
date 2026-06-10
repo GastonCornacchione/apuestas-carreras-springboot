@@ -16,6 +16,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void cargarTablero() {
         try {
+            requerirAdministradorActual();
             Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             sesion.setJornadaSeleccionada(jornada);
             observarJornada(jornada);
@@ -27,6 +28,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void avanzarJornada() {
         try {
+            requerirAdministradorActual();
             Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             Jornada siguiente = fachada.obtenerJornadaSiguiente(actual);
             if (siguiente != null) {
@@ -40,6 +42,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void retrocederJornada() {
         try {
+            requerirAdministradorActual();
             Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             Jornada anterior = fachada.obtenerJornadaAnterior(actual);
             if (anterior != null) {
@@ -53,6 +56,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void seleccionarCarrera(int idCarrera) {
         try {
+            requerirAdministradorActual();
             Carrera carrera = fachada.buscarCarreraPorNumero(sesion.requerirJornadaSeleccionada(), idCarrera);
             sesion.setCarreraSeleccionada(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
@@ -63,6 +67,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void cargarCarreraSeleccionada() {
         try {
+            requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
         } catch (Exception e) {
@@ -72,6 +77,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void abrirCarrera() {
         try {
+            requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.abrirCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
@@ -82,6 +88,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void cerrarCarrera() {
         try {
+            requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.cerrarCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
@@ -92,6 +99,7 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     public void finalizarCarrera(int numeroParticipanteGanador) {
         try {
+            requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));

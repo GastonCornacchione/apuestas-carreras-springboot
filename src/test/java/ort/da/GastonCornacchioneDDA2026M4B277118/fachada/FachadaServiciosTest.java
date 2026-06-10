@@ -11,7 +11,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ApuestaJugadorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroJugadorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
@@ -72,6 +74,27 @@ class FachadaServiciosTest {
     }
 
     @Test
+    void obtenerJornadaActualSinJornadaDeHoyUsaAnteriorYNoFutura() {
+        Fachada fachada = new Fachada();
+        Jornada anteriorLejana = fachada.crearJornada("J0", "Anterior lejana", LocalDate.now().minusDays(10));
+        Jornada anteriorCercana = fachada.crearJornada("J1", "Anterior cercana", LocalDate.now().minusDays(1));
+        fachada.crearJornada("J2", "Futura", LocalDate.now().plusDays(1));
+
+        assertSame(anteriorCercana, fachada.obtenerJornadaActual());
+        assertSame(anteriorLejana, fachada.obtenerJornadaAnterior(anteriorCercana));
+    }
+
+    @Test
+    void obtenerJornadaActualNoUsaFuturaComoFallback() {
+        Fachada fachada = new Fachada();
+        fachada.crearJornada("J1", "Futura", LocalDate.now().plusDays(1));
+
+        NegocioException exception = assertThrows(NegocioException.class, fachada::obtenerJornadaActual);
+
+        assertEquals("No hay jornadas definidas en el sistema", exception.getMessage());
+    }
+
+    @Test
     void tableroAdministradorConTotales() {
         Fachada fachada = new Fachada();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
@@ -102,6 +125,17 @@ class FachadaServiciosTest {
         assertEquals(1, tablero.getCantidadCarrerasFaltantes());
         assertEquals(1, tablero.getCarrerasFinalizadas().size());
         assertEquals(1, tablero.getCarrerasProximas().size());
+        assertEquals(2, tablero.getCarrerasFinalizadas().getFirst().getCantidadCaballos());
+        assertEquals("Caballo C1 1", tablero.getCarrerasFinalizadas().getFirst().getNombreCaballoGanador());
+        assertEquals(1.8, tablero.getCarrerasFinalizadas().getFirst().getDividendoFinalGanador(), DELTA);
+        assertEquals(2, tablero.getCarrerasProximas().getFirst().getCantidadCaballos());
+        assertEquals(0, tablero.getCarrerasProximas().getFirst().getCantidadApuestas());
+
+        ApuestaJugadorDTO apuestaFinalizada = new ApuestaJugadorDTO(LocalDate.now(), 1,
+                escenario.carrera().getApuestas().getFirst());
+        assertEquals("Finalizada", apuestaFinalizada.getEstatus());
+        assertEquals(180, apuestaFinalizada.getMontoCobrado(), DELTA);
+        assertEquals(1.8, apuestaFinalizada.getDividendoFinal(), DELTA);
     }
 
     @Test
@@ -125,6 +159,10 @@ class FachadaServiciosTest {
         assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().size());
         assertEquals(3, tablero.getModalidadesDisponibles().size());
         assertEquals(1, tablero.getApuestasRealizadas().size());
+        assertEquals(LocalDate.now(), tablero.getCarrerasDisponiblesParaApostar().getFirst().getFechaJornada());
+        assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().getFirst().getNumero());
+        assertEquals(1, tablero.getApuestasRealizadas().getFirst().getNumeroCarrera());
+        assertEquals("Por correr", tablero.getApuestasRealizadas().getFirst().getEstatus());
     }
 
     @Test
@@ -144,7 +182,21 @@ class FachadaServiciosTest {
 
         assertEquals(100, confirmacion.getCosto(), DELTA);
         assertEquals(200, confirmacion.getPosiblePago(), DELTA);
+        assertEquals(1, confirmacion.getNumeroCarrera());
+        assertEquals(2, confirmacion.getDividendoActual(), DELTA);
         assertEquals(0, escenario.carrera().getApuestas().size());
+    }
+
+    @Test
+    void gestionCarreraIncluyeNumeroDeCarrera() {
+        Fachada fachada = new Fachada();
+        Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
+        crearCarreraConDividendos(fachada, jornada, "C1", BigDecimal.ZERO);
+        EscenarioCarrera escenario = crearCarreraConDividendos(fachada, jornada, "C2", BigDecimal.ZERO);
+
+        GestionCarreraDTO gestion = fachada.obtenerGestionCarrera(escenario.carrera());
+
+        assertEquals(2, gestion.getNumero());
     }
 
     @Test

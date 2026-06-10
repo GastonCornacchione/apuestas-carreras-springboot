@@ -3,21 +3,32 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.dto;
 public class ConfirmacionApuestaDTO {
 
     private final String id;
+    private final int numeroCarrera;
     private final String nombreCarrera;
     private final int numeroParticipante;
     private final String nombreCaballo;
     private final String nombreModalidad;
+    private final double dividendoActual;
     private final double monto;
     private final double costo;
     private final double posiblePago;
 
     public ConfirmacionApuestaDTO(String id, String nombreCarrera, int numeroParticipante,
             String nombreCaballo, String nombreModalidad, double monto, double costo, double posiblePago) {
+        this(id, 0, nombreCarrera, numeroParticipante, nombreCaballo, nombreModalidad, 0, monto, costo,
+                posiblePago);
+    }
+
+    public ConfirmacionApuestaDTO(String id, int numeroCarrera, String nombreCarrera, int numeroParticipante,
+            String nombreCaballo, String nombreModalidad, double dividendoActual, double monto, double costo,
+            double posiblePago) {
         this.id = id;
+        this.numeroCarrera = numeroCarrera;
         this.nombreCarrera = nombreCarrera;
         this.numeroParticipante = numeroParticipante;
         this.nombreCaballo = nombreCaballo;
         this.nombreModalidad = nombreModalidad;
+        this.dividendoActual = dividendoActual;
         this.monto = monto;
         this.costo = costo;
         this.posiblePago = posiblePago;
@@ -25,6 +36,10 @@ public class ConfirmacionApuestaDTO {
 
     public String getId() {
         return id;
+    }
+
+    public int getNumeroCarrera() {
+        return numeroCarrera;
     }
 
     public String getNombreCarrera() {
@@ -41,6 +56,10 @@ public class ConfirmacionApuestaDTO {
 
     public String getNombreModalidad() {
         return nombreModalidad;
+    }
+
+    public double getDividendoActual() {
+        return dividendoActual;
     }
 
     public double getMonto() {

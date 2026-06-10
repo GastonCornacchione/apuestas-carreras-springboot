@@ -31,7 +31,10 @@ public class AdminController {
     @PostMapping("/login")
     public RespuestaRest login(@RequestBody AdminLoginRequest request, HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterLoginAdmin presenter = new PresenterLoginAdmin(fachada, vista, sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterLoginAdmin presenter = new PresenterLoginAdmin(fachada, vista,
+                sesionManagerWeb.obtenerSesionUsuario(session),
+                (sesionUsuario, administrador) -> sesionManagerWeb.iniciarSesionAdministrador(session,
+                        administrador));
         presenter.login(request.getNombreUsuario(), request.getContrasenia());
         return vista.getRespuesta();
     }

@@ -15,6 +15,7 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
 
     public void cargarCarrera() {
         try {
+            requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
@@ -25,6 +26,7 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
 
     public void abrirCarrera() {
         try {
+            requerirAdministradorActual();
             fachada.abrirCarrera(sesion.requerirCarreraSeleccionada());
             cargarCarrera();
         } catch (Exception e) {
@@ -34,6 +36,7 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
 
     public void cerrarCarrera() {
         try {
+            requerirAdministradorActual();
             fachada.cerrarCarrera(sesion.requerirCarreraSeleccionada());
             cargarCarrera();
         } catch (Exception e) {
@@ -43,6 +46,7 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
 
     public void finalizarCarrera(int numeroParticipanteGanador) {
         try {
+            requerirAdministradorActual();
             fachada.finalizarCarrera(sesion.requerirCarreraSeleccionada(), numeroParticipanteGanador);
             cargarCarrera();
         } catch (Exception e) {

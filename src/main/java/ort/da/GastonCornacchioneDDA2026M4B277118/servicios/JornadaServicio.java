@@ -26,9 +26,12 @@ public class JornadaServicio {
         List<Jornada> jornadasOrdenadas = ordenarJornadas(jornadas);
         LocalDate hoy = LocalDate.now();
         return jornadasOrdenadas.stream()
-                .filter(jornada -> !jornada.getFecha().isBefore(hoy))
+                .filter(jornada -> jornada.getFecha().isEqual(hoy))
                 .findFirst()
-                .orElse(jornadasOrdenadas.getLast());
+                .or(() -> jornadasOrdenadas.stream()
+                        .filter(jornada -> jornada.getFecha().isBefore(hoy))
+                        .reduce((anterior, jornada) -> jornada))
+                .orElseThrow(() -> new NegocioException("No hay jornadas definidas en el sistema"));
     }
 
     public Jornada obtenerJornadaAnterior(List<Jornada> jornadas, Jornada actual) {

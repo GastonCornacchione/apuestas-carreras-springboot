@@ -1,9 +1,11 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ApuestaJugadorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.CarreraApostableDTO;
@@ -35,10 +37,17 @@ public class ApuestaServicio {
     }
 
     public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso) {
+        return construirConfirmacionApuesta(apuestaEnCurso, 0);
+    }
+
+    public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso, int numeroCarrera) {
         validarApuestaEnCurso(apuestaEnCurso);
-        return new ConfirmacionApuestaDTO(apuestaEnCurso.getId(), apuestaEnCurso.getCarrera().getNombre(),
-                apuestaEnCurso.getParticipacion().getNumero(), apuestaEnCurso.getParticipacion().getCaballo().getNombre(),
-                apuestaEnCurso.getModalidad().getNombre(), apuestaEnCurso.getMonto(), apuestaEnCurso.calcularCosto(),
+        return new ConfirmacionApuestaDTO(apuestaEnCurso.getId(), numeroCarrera,
+                apuestaEnCurso.getCarrera().getNombre(), apuestaEnCurso.getParticipacion().getNumero(),
+                apuestaEnCurso.getParticipacion().getCaballo().getNombre(),
+                apuestaEnCurso.getModalidad().getNombre(),
+                apuestaEnCurso.getParticipacion().obtenerFactorDividendoActual(), apuestaEnCurso.getMonto(),
+                apuestaEnCurso.calcularCosto(),
                 apuestaEnCurso.calcularPagoPotencial());
     }
 
@@ -63,7 +72,7 @@ public class ApuestaServicio {
         if (carrerasApostables.isEmpty()) {
             throw new NegocioException("No hay carreras abiertas");
         }
-        List<ApuestaJugadorDTO> apuestas = apuestasOrdenadas(jugador);
+        List<ApuestaJugadorDTO> apuestas = apuestasOrdenadas(jugador, jornadas);
         double totalApostado = jugador.getApuestas().stream().mapToDouble(Apuesta::calcularCosto).sum();
         double totalGanado = jugador.getApuestas().stream()
                 .filter(apuesta -> apuesta.getPago() != null)
@@ -89,16 +98,43 @@ public class ApuestaServicio {
 
     private List<CarreraApostableDTO> carrerasApostables(List<Jornada> jornadas) {
         return jornadas.stream()
-                .flatMap(jornada -> jornada.getCarreras().stream())
-                .filter(Carrera::admiteApuestas)
-                .map(CarreraApostableDTO::new)
+                .flatMap(jornada -> IntStream.range(0, jornada.getCarreras().size())
+                        .mapToObj(indice -> new CarreraConJornada(jornada, indice + 1,
+                                jornada.getCarreras().get(indice))))
+                .filter(carreraConJornada -> carreraConJornada.carrera().admiteApuestas())
+                .map(carreraConJornada -> new CarreraApostableDTO(carreraConJornada.fechaJornada(),
+                        carreraConJornada.numero(), carreraConJornada.carrera()))
                 .toList();
     }
 
-    private List<ApuestaJugadorDTO> apuestasOrdenadas(Jugador jugador) {
+    private List<ApuestaJugadorDTO> apuestasOrdenadas(Jugador jugador, List<Jornada> jornadas) {
         return jugador.getApuestas().stream()
                 .sorted(Comparator.comparing(Apuesta::getFechaHora).reversed())
-                .map(ApuestaJugadorDTO::new)
+                .map(apuesta -> new ApuestaJugadorDTO(fechaJornada(jornadas, apuesta.getCarrera()),
+                        numeroCarrera(jornadas, apuesta.getCarrera()), apuesta))
                 .toList();
+    }
+
+    private LocalDate fechaJornada(List<Jornada> jornadas, Carrera carrera) {
+        return jornadas.stream()
+                .filter(jornada -> jornada.getCarreras().contains(carrera))
+                .map(Jornada::getFecha)
+                .findFirst()
+                .orElse(carrera.getFechaHora().toLocalDate());
+    }
+
+    private int numeroCarrera(List<Jornada> jornadas, Carrera carrera) {
+        return jornadas.stream()
+                .filter(jornada -> jornada.getCarreras().contains(carrera))
+                .mapToInt(jornada -> jornada.getCarreras().indexOf(carrera) + 1)
+                .findFirst()
+                .orElse(0);
+    }
+
+    private record CarreraConJornada(Jornada jornada, int numero, Carrera carrera) {
+
+        private LocalDate fechaJornada() {
+            return jornada.getFecha();
+        }
     }
 }

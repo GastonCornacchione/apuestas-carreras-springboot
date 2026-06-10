@@ -12,7 +12,9 @@ public class CarreraProximaDTO {
     private final String nombre;
     private final LocalDateTime fechaHora;
     private final String estado;
+    private final int cantidadCaballos;
     private final double totalApostado;
+    private final int cantidadApuestas;
     private final List<ParticipacionDTO> participaciones;
 
     public CarreraProximaDTO(Carrera carrera) {
@@ -25,7 +27,9 @@ public class CarreraProximaDTO {
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
         this.estado = carrera.getEstado().getNombre();
+        this.cantidadCaballos = carrera.getParticipaciones().size();
         this.totalApostado = carrera.calcularTotalApostado();
+        this.cantidadApuestas = carrera.getApuestas().size();
         this.participaciones = carrera.getParticipaciones().stream()
                 .map(ParticipacionDTO::new)
                 .toList();
@@ -51,8 +55,16 @@ public class CarreraProximaDTO {
         return estado;
     }
 
+    public int getCantidadCaballos() {
+        return cantidadCaballos;
+    }
+
     public double getTotalApostado() {
         return totalApostado;
+    }
+
+    public int getCantidadApuestas() {
+        return cantidadApuestas;
     }
 
     public List<ParticipacionDTO> getParticipaciones() {

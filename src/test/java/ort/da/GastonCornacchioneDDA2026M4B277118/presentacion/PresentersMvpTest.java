@@ -62,6 +62,7 @@ class PresentersMvpTest {
         Fachada fachada = new Fachada();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
         fachada.crearJornada("J1", "Jornada", LocalDate.now());
 
         new PresenterTableroAdmin(fachada, vista, sesion).cargarTablero();
@@ -76,6 +77,7 @@ class PresentersMvpTest {
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
         sesion.setCarreraSeleccionada(escenario.carrera());
         PresenterGestionCarrera presenter = new PresenterGestionCarrera(fachada, vista, sesion);
 
@@ -146,6 +148,7 @@ class PresentersMvpTest {
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
         sesion.setCarreraSeleccionada(escenario.carrera());
         PresenterGestionCarrera presenter = new PresenterGestionCarrera(fachada, vista, sesion);
 
@@ -177,10 +180,23 @@ class PresentersMvpTest {
         Fachada fachada = new Fachada();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
 
         new PresenterTableroAdmin(fachada, vista, sesion).cargarTablero();
 
         assertEquals("No hay jornadas definidas en el sistema", vista.ultimoError);
+    }
+
+    @Test
+    void presenterTableroAdminSinAdministradorEnSesionDaAccesoDenegado() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        fachada.crearJornada("J1", "Jornada", LocalDate.now());
+
+        new PresenterTableroAdmin(fachada, vista, sesion).cargarTablero();
+
+        assertEquals("Acceso denegado", vista.ultimoError);
     }
 
     private Escenario crearEscenarioAbierto(Fachada fachada) {

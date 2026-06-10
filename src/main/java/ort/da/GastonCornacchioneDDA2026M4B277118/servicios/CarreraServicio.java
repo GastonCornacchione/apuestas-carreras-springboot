@@ -75,6 +75,10 @@ public class CarreraServicio {
         return new GestionCarreraDTO(carrera);
     }
 
+    public GestionCarreraDTO construirGestionCarrera(Carrera carrera, int numeroCarrera) {
+        return new GestionCarreraDTO(numeroCarrera, carrera);
+    }
+
     public void marcarDividendoValido(Carrera carrera, Dividendo dividendo) {
         carrera.marcarDividendoValido(dividendo);
     }

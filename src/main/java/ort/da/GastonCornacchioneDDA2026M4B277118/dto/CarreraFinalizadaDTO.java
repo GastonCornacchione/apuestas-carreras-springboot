@@ -1,8 +1,10 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.dto;
 
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 
 public class CarreraFinalizadaDTO {
@@ -13,8 +15,10 @@ public class CarreraFinalizadaDTO {
     private final LocalDateTime fechaHora;
     private final LocalDateTime fechaHoraFinalizacion;
     private final String estado;
+    private final int cantidadCaballos;
     private final Integer numeroGanador;
     private final String nombreCaballoGanador;
+    private final Double dividendoFinalGanador;
     private final double totalApostado;
     private final double totalPagado;
     private final double totalComisiones;
@@ -32,8 +36,10 @@ public class CarreraFinalizadaDTO {
         this.fechaHora = carrera.getFechaHora();
         this.fechaHoraFinalizacion = carrera.getFechaHoraFinalizacion();
         this.estado = carrera.getEstado().getNombre();
+        this.cantidadCaballos = carrera.getParticipaciones().size();
         this.numeroGanador = ganador != null ? ganador.getNumero() : null;
         this.nombreCaballoGanador = ganador != null ? ganador.getCaballo().getNombre() : null;
+        this.dividendoFinalGanador = obtenerDividendoFinal(ganador);
         this.totalApostado = carrera.calcularTotalApostado();
         this.totalPagado = carrera.calcularTotalPagado();
         this.totalComisiones = carrera.calcularTotalComisiones();
@@ -60,8 +66,16 @@ public class CarreraFinalizadaDTO {
         return fechaHoraFinalizacion;
     }
 
+    public LocalTime getHoraFinalizacion() {
+        return fechaHoraFinalizacion != null ? fechaHoraFinalizacion.toLocalTime() : null;
+    }
+
     public String getEstado() {
         return estado;
+    }
+
+    public int getCantidadCaballos() {
+        return cantidadCaballos;
     }
 
     public Integer getNumeroGanador() {
@@ -74,6 +88,10 @@ public class CarreraFinalizadaDTO {
 
     public String getGanador() {
         return nombreCaballoGanador;
+    }
+
+    public Double getDividendoFinalGanador() {
+        return dividendoFinalGanador;
     }
 
     public double getTotalApostado() {
@@ -90,5 +108,13 @@ public class CarreraFinalizadaDTO {
 
     public double getBalance() {
         return balance;
+    }
+
+    private Double obtenerDividendoFinal(Participacion ganador) {
+        if (ganador == null) {
+            return null;
+        }
+        Dividendo dividendoFinal = ganador.getDividendoFinal();
+        return dividendoFinal != null ? dividendoFinal.getFactor().doubleValue() : null;
     }
 }

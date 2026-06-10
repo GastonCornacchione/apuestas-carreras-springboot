@@ -1,9 +1,11 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +15,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 
 class ModalidadApuestaStrategyTest {
 
@@ -74,6 +77,25 @@ class ModalidadApuestaStrategyTest {
         Apuesta apuesta = crearApuesta(new ModalidadSuper(), 100, 1.5);
 
         assertEquals(600, apuesta.calcularPago(), DELTA);
+    }
+
+    @Test
+    void todasLasModalidadesRequierenUnaParticipacion() {
+        assertEquals(1, new ModalidadSimple().cantidadParticipacionesRequeridas());
+        assertEquals(1, new ModalidadTriple().cantidadParticipacionesRequeridas());
+        assertEquals(1, new ModalidadSuper().cantidadParticipacionesRequeridas());
+    }
+
+    @Test
+    void apuestaConListaDebeTenerExactamenteUnaParticipacion() {
+        Escenario escenario = crearEscenario(new ModalidadSimple(), 2);
+
+        NegocioException exception = assertThrows(NegocioException.class,
+                () -> new Apuesta("A1", escenario.jugador(), escenario.carrera(), new ModalidadSimple(),
+                        List.of(escenario.participacion(), escenario.participacion()), BigDecimal.valueOf(100),
+                        LocalDateTime.now()));
+
+        assertEquals("La apuesta debe tener exactamente una participacion", exception.getMessage());
     }
 
     private Apuesta crearApuesta(ModalidadApuesta modalidad, double monto, double factorDividendo) {

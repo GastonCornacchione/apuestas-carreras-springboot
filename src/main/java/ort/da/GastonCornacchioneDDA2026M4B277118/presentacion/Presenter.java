@@ -1,6 +1,8 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 
@@ -22,5 +24,14 @@ public abstract class Presenter {
 
     protected Usuario getUsuarioActual() {
         return sesion.requerirUsuarioActual();
+    }
+
+    protected Administrador requerirAdministradorActual() {
+        Usuario usuario = sesion.getUsuarioActual()
+                .orElseThrow(() -> new NegocioException("Acceso denegado"));
+        if (!(usuario instanceof Administrador administrador)) {
+            throw new NegocioException("Acceso denegado");
+        }
+        return administrador;
     }
 }

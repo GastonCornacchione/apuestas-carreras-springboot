@@ -10,7 +10,7 @@ public class ModalidadSuper extends ModalidadApuesta {
 
     @Override
     public int cantidadParticipacionesRequeridas() {
-        return 4;
+        return 1;
     }
 
     @Override

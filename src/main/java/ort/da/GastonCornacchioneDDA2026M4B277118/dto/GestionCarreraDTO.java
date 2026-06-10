@@ -7,6 +7,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 
 public class GestionCarreraDTO {
 
+    private final int numero;
     private final String id;
     private final String nombre;
     private final LocalDateTime fechaHora;
@@ -20,6 +21,11 @@ public class GestionCarreraDTO {
     private final List<ParticipacionDTO> participaciones;
 
     public GestionCarreraDTO(Carrera carrera) {
+        this(0, carrera);
+    }
+
+    public GestionCarreraDTO(int numero, Carrera carrera) {
+        this.numero = numero;
         this.id = carrera.getId();
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
@@ -33,6 +39,10 @@ public class GestionCarreraDTO {
         this.participaciones = carrera.getParticipaciones().stream()
                 .map(ParticipacionDTO::new)
                 .toList();
+    }
+
+    public int getNumero() {
+        return numero;
     }
 
     public String getId() {
