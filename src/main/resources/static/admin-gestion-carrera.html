@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de Carrera - Hipódromo MalaPata</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <a class="app-brand" href="index.html">
+            <span class="brand-mark brand-mark-small" aria-hidden="true">MP</span>
+            <span>Hipódromo MalaPata</span>
+        </a>
+        <button id="volver-tablero-btn" class="button button-quiet" type="button">Volver al tablero</button>
+    </header>
+
+    <main class="page">
+        <p id="gestion-error" class="message message-error hidden" aria-live="polite"></p>
+
+        <section class="race-hero" aria-labelledby="carrera-nombre">
+            <div class="race-number" id="carrera-numero">-</div>
+            <div class="race-main">
+                <p class="eyebrow">Gestión de carrera</p>
+                <h1 id="carrera-nombre">Carrera seleccionada</h1>
+                <p class="muted">Estado: <span id="carrera-estado" class="status-badge">-</span></p>
+            </div>
+            <div class="race-total">
+                <span>Total apostado</span>
+                <strong id="carrera-total-apostado">$ 0</strong>
+            </div>
+        </section>
+
+        <section class="action-panel" aria-label="Acciones de carrera">
+            <div class="button-row">
+                <button id="abrir-carrera-btn" class="button button-success" type="button">Abrir carrera</button>
+                <button id="cerrar-carrera-btn" class="button button-warning" type="button">Cerrar carrera</button>
+                <button id="finalizar-carrera-btn" class="button button-danger" type="button">Finalizar carrera</button>
+            </div>
+            <div class="finish-controls">
+                <label for="caballo-ganador">Caballo ganador</label>
+                <select id="caballo-ganador">
+                    <option value="">Elegir caballo</option>
+                </select>
+            </div>
+        </section>
+
+        <section class="table-section" aria-labelledby="participantes-title">
+            <div class="section-heading">
+                <h2 id="participantes-title">Caballos Participantes</h2>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Nombre caballo</th>
+                            <th>Dividendo actual</th>
+                            <th>Total apostado</th>
+                            <th>Cantidad apuestas</th>
+                            <th>Dividendo válido</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantes-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/CommandDispatcher.js"></script>
+    <script src="js/admin-gestion-carrera.js"></script>
+</body>
+</html>

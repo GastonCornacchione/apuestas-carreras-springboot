@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tablero de Control - Hipódromo MalaPata</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="app-header">
+        <a class="app-brand" href="index.html">
+            <span class="brand-mark brand-mark-small" aria-hidden="true">MP</span>
+            <span>Hipódromo MalaPata</span>
+        </a>
+        <button id="logout-btn" class="button button-quiet" type="button">Cerrar sesión</button>
+    </header>
+
+    <main class="page">
+        <section class="page-heading" aria-labelledby="tablero-title">
+            <div>
+                <p class="eyebrow">Panel de Administración</p>
+                <h1 id="tablero-title">Tablero de Control</h1>
+                <p class="muted">Fecha de jornada seleccionada: <strong id="fecha-jornada">-</strong></p>
+            </div>
+            <div class="toolbar" aria-label="Navegación de jornadas">
+                <button id="jornada-anterior-btn" class="button button-secondary" type="button">Jornada anterior</button>
+                <button id="jornada-siguiente-btn" class="button button-secondary" type="button">Jornada siguiente</button>
+            </div>
+        </section>
+
+        <p id="tablero-error" class="message message-error hidden" aria-live="polite"></p>
+
+        <section class="summary-grid" aria-label="Resumen de jornada">
+            <article class="metric-card">
+                <span>Total apostado</span>
+                <strong id="total-apostado">$ 0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Total pagado</span>
+                <strong id="total-pagado">$ 0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Comisiones</span>
+                <strong id="total-comisiones">$ 0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Balance general</span>
+                <strong id="balance-general">$ 0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Carreras totales</span>
+                <strong id="carreras-totales">0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Finalizadas</span>
+                <strong id="carreras-finalizadas">0</strong>
+            </article>
+            <article class="metric-card">
+                <span>Faltan correr</span>
+                <strong id="carreras-faltantes">0</strong>
+            </article>
+        </section>
+
+        <section class="table-section" aria-labelledby="finalizadas-title">
+            <div class="section-heading">
+                <h2 id="finalizadas-title">Carreras Finalizadas</h2>
+                <span id="finalizadas-count" class="count-pill">0 carreras</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Hora finalización</th>
+                            <th>Cantidad caballos</th>
+                            <th>Total apostado</th>
+                            <th>Total pagado</th>
+                            <th>Caballo ganador</th>
+                            <th>Dividendo final</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carreras-finalizadas-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="table-section" aria-labelledby="proximas-title">
+            <div class="section-heading">
+                <h2 id="proximas-title">Próximas Carreras</h2>
+                <span id="proximas-count" class="count-pill count-pill-warning">0 pendientes</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Estado</th>
+                            <th>Cantidad caballos</th>
+                            <th>Total apostado</th>
+                            <th>Cantidad apuestas</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="carreras-proximas-body"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/CommandDispatcher.js"></script>
+    <script src="js/admin-tablero.js"></script>
+</body>
+</html>
