@@ -10,6 +10,14 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarTablero();
 });
 
+window.procesarMensajeSSE = function (mensaje) {
+    if (mensaje && mensaje.comando === "ACTUALIZAR_TABLERO_JUGADOR") {
+        CommandDispatcher.limpiarError("tablero-error");
+        tableroActual = mensaje.datos || tableroActual;
+        renderTablero(tableroActual);
+    }
+};
+
 async function cargarTablero() {
     CommandDispatcher.limpiarError("tablero-error");
     const respuesta = await CommandDispatcher.command("GET", "/jugador/tablero");

@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroJugadorDTO;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -52,7 +54,14 @@ public class PresenterTableroJugador extends Presenter implements Observador {
 
     @Override
     public void actualizar(Object evento) {
-        cargarTablero();
+        try {
+            Jugador jugador = requerirJugador();
+            TableroJugadorDTO tablero = fachada.obtenerTableroJugador(jugador);
+            vista.mostrar(tablero);
+            enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_JUGADOR, tablero);
+        } catch (Exception e) {
+            mostrarError(e);
+        }
     }
 
     private Jugador requerirJugador() {

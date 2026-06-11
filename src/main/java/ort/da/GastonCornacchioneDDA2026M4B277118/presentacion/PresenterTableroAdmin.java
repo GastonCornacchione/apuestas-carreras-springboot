@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
@@ -119,7 +121,15 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
 
     @Override
     public void actualizar(Object evento) {
-        cargarTablero();
+        try {
+            requerirAdministradorActual();
+            Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
+            TableroAdministradorDTO tablero = fachada.obtenerTableroAdministrador(jornada);
+            vista.mostrar(tablero);
+            enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_ADMIN, tablero);
+        } catch (Exception e) {
+            mostrarError(e);
+        }
     }
 
     private void observarJornada(Jornada jornada) {

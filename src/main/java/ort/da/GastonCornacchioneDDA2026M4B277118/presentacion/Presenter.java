@@ -1,5 +1,6 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
@@ -33,5 +34,10 @@ public abstract class Presenter {
             throw new NegocioException("Acceso denegado");
         }
         return administrador;
+    }
+
+    protected void enviarSSE(String comando, Object datos) {
+        sesion.getConexionNavegador()
+                .ifPresent(conexion -> conexion.enviar(new MensajeSSE(comando, datos)));
     }
 }

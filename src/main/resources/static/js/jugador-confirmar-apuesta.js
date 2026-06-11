@@ -4,6 +4,13 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarConfirmacion();
 });
 
+window.procesarMensajeSSE = function (mensaje) {
+    if (mensaje && mensaje.comando === "ACTUALIZAR_CONFIRMACION_APUESTA") {
+        CommandDispatcher.limpiarError("confirmacion-error");
+        renderConfirmacion(mensaje.datos);
+    }
+};
+
 async function cargarConfirmacion() {
     CommandDispatcher.limpiarError("confirmacion-error");
     const respuesta = await CommandDispatcher.command("GET", "/jugador/apuesta/confirmacion");

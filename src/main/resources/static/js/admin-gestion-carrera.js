@@ -8,6 +8,13 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarGestionCarrera();
 });
 
+window.procesarMensajeSSE = function (mensaje) {
+    if (mensaje && mensaje.comando === "ACTUALIZAR_GESTION_CARRERA") {
+        CommandDispatcher.limpiarError("gestion-error");
+        renderGestionCarrera(mensaje.datos);
+    }
+};
+
 async function cargarGestionCarrera() {
     CommandDispatcher.limpiarError("gestion-error");
     const respuesta = await CommandDispatcher.command("GET", "/admin/carrera");

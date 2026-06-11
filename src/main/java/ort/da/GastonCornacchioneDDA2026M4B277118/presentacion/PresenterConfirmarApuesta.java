@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
@@ -52,7 +54,14 @@ public class PresenterConfirmarApuesta extends Presenter implements Observador {
     @Override
     public void actualizar(Object evento) {
         if (sesion.getApuestaEnCurso().isPresent()) {
-            cargarConfirmacion();
+            try {
+                Apuesta apuestaEnCurso = sesion.requerirApuestaEnCurso();
+                ConfirmacionApuestaDTO confirmacion = fachada.construirConfirmacionApuesta(apuestaEnCurso);
+                vista.mostrar(confirmacion);
+                enviarSSE(MensajeSSE.ACTUALIZAR_CONFIRMACION_APUESTA, confirmacion);
+            } catch (Exception e) {
+                mostrarError(e);
+            }
         }
     }
 

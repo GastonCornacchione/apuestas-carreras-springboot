@@ -7,6 +7,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.ConexionNavegador;
 
 public class SesionUsuario {
 
@@ -14,12 +15,14 @@ public class SesionUsuario {
     private Apuesta apuestaEnCurso;
     private Jornada jornadaSeleccionada;
     private Carrera carreraSeleccionada;
+    private ConexionNavegador conexionNavegador;
 
     public void iniciar(Usuario usuario) {
         usuarioActual = usuario;
     }
 
     public void cerrar() {
+        cerrarConexionNavegador();
         usuarioActual = null;
         apuestaEnCurso = null;
         jornadaSeleccionada = null;
@@ -74,5 +77,28 @@ public class SesionUsuario {
 
     public void setCarreraSeleccionada(Carrera carreraSeleccionada) {
         this.carreraSeleccionada = carreraSeleccionada;
+    }
+
+    public Optional<ConexionNavegador> getConexionNavegador() {
+        return Optional.ofNullable(conexionNavegador);
+    }
+
+    public ConexionNavegador obtenerConexionNavegador() {
+        if (conexionNavegador == null) {
+            conexionNavegador = new ConexionNavegador();
+        }
+        return conexionNavegador;
+    }
+
+    public void setConexionNavegador(ConexionNavegador conexionNavegador) {
+        cerrarConexionNavegador();
+        this.conexionNavegador = conexionNavegador;
+    }
+
+    public void cerrarConexionNavegador() {
+        if (conexionNavegador != null) {
+            conexionNavegador.cerrar();
+            conexionNavegador = null;
+        }
     }
 }

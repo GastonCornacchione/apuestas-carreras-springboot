@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
@@ -56,7 +58,15 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
 
     @Override
     public void actualizar(Object evento) {
-        cargarCarrera();
+        try {
+            requerirAdministradorActual();
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            GestionCarreraDTO gestion = fachada.obtenerGestionCarrera(carrera);
+            vista.mostrar(gestion);
+            enviarSSE(MensajeSSE.ACTUALIZAR_GESTION_CARRERA, gestion);
+        } catch (Exception e) {
+            mostrarError(e);
+        }
     }
 
     private void observarCarrera(Carrera carrera) {

@@ -5,6 +5,13 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarTablero();
 });
 
+window.procesarMensajeSSE = function (mensaje) {
+    if (mensaje && mensaje.comando === "ACTUALIZAR_TABLERO_ADMIN") {
+        CommandDispatcher.limpiarError("tablero-error");
+        renderTablero(mensaje.datos);
+    }
+};
+
 async function cargarTablero() {
     CommandDispatcher.limpiarError("tablero-error");
     const respuesta = await CommandDispatcher.command("GET", "/admin/tablero");
