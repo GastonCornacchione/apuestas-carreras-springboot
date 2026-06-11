@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
+import ort.da.GastonCornacchioneDDA2026M4B277118.dto.UsuarioSesionDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
@@ -40,7 +41,11 @@ class PresentersMvpTest {
         new PresenterLoginAdmin(fachada, vista, sesion).login("admin", "ok");
 
         assertSame(administrador, sesion.requerirUsuarioActual());
-        assertSame(administrador, vista.ultimoDato);
+        assertInstanceOf(UsuarioSesionDTO.class, vista.ultimoDato);
+        UsuarioSesionDTO dto = (UsuarioSesionDTO) vista.ultimoDato;
+        assertEquals("admin", dto.getNombreUsuario());
+        assertEquals("Admin Uno", dto.getNombreCompleto());
+        assertEquals("Administrador", dto.getRol());
     }
 
     @Test
@@ -54,7 +59,11 @@ class PresentersMvpTest {
         new PresenterLoginJugador(fachada, vista, sesion).login("jugador", "ok");
 
         assertSame(jugador, sesion.requerirUsuarioActual());
-        assertSame(jugador, vista.ultimoDato);
+        assertInstanceOf(UsuarioSesionDTO.class, vista.ultimoDato);
+        UsuarioSesionDTO dto = (UsuarioSesionDTO) vista.ultimoDato;
+        assertEquals("jugador", dto.getNombreUsuario());
+        assertEquals("Jugador Uno", dto.getNombreCompleto());
+        assertEquals("Jugador", dto.getRol());
     }
 
     @Test

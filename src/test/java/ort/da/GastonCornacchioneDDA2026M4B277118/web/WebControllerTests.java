@@ -72,7 +72,10 @@ class WebControllerTests {
                 .content(payload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
-                .andExpect(jsonPath("$.datos.nombreUsuario").value("admin"));
+                .andExpect(jsonPath("$.datos.nombreUsuario").value("admin"))
+                .andExpect(jsonPath("$.datos.nombreCompleto").value("Admin Uno"))
+                .andExpect(jsonPath("$.datos.rol").value("Administrador"))
+                .andExpect(jsonPath("$.datos.observadores").doesNotExist());
     }
 
     @Test
@@ -96,7 +99,48 @@ class WebControllerTests {
                 .content(payload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
-                .andExpect(jsonPath("$.datos.nombreUsuario").value("jugador"));
+                .andExpect(jsonPath("$.datos.nombreUsuario").value("jugador"))
+                .andExpect(jsonPath("$.datos.nombreCompleto").value("Jugador Uno"))
+                .andExpect(jsonPath("$.datos.rol").value("Jugador"))
+                .andExpect(jsonPath("$.datos.observadores").doesNotExist())
+                .andExpect(jsonPath("$.datos.apuestas").doesNotExist());
+    }
+
+    @Test
+    void seleccionarCarreraYConsultarGestionDevuelvenDtoPlano() throws Exception {
+        MockHttpSession session = new MockHttpSession();
+        String loginPayload = objectMapper.writeValueAsString(new AdminLoginPayload("admin", "password"));
+
+        mockMvc.perform(post("/admin/login")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(loginPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true));
+
+        mockMvc.perform(get("/admin/tablero").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true));
+
+        String seleccionarPayload = objectMapper.writeValueAsString(new SeleccionCarreraRequestPayload(1));
+
+        mockMvc.perform(post("/admin/carrera/seleccionar")
+                .session(session)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(seleccionarPayload))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true))
+                .andExpect(jsonPath("$.datos.numero").exists())
+                .andExpect(jsonPath("$.datos.participaciones[0].numero").exists())
+                .andExpect(jsonPath("$.datos.participaciones[0].nombreCaballo").exists())
+                .andExpect(jsonPath("$.datos.participaciones[0].caballo").doesNotExist());
+
+        mockMvc.perform(get("/admin/carrera").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true))
+                .andExpect(jsonPath("$.datos.numero").exists())
+                .andExpect(jsonPath("$.datos.participaciones[0].nombreCaballo").exists())
+                .andExpect(jsonPath("$.datos.participaciones[0].caballo").doesNotExist());
     }
 
     @Test
@@ -139,7 +183,17 @@ class WebControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
                 .andExpect(jsonPath("$.datos.nombreCarrera").value("Gran Premio"))
-                .andExpect(jsonPath("$.datos.costo").value(100.0));
+                .andExpect(jsonPath("$.datos.costo").value(100.0))
+                .andExpect(jsonPath("$.datos.carrera").doesNotExist())
+                .andExpect(jsonPath("$.datos.jugador").doesNotExist());
+
+        mockMvc.perform(get("/jugador/apuesta/confirmacion").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true))
+                .andExpect(jsonPath("$.datos.numeroCarrera").value(1))
+                .andExpect(jsonPath("$.datos.nombreCarrera").value("Gran Premio"))
+                .andExpect(jsonPath("$.datos.apuesta").doesNotExist())
+                .andExpect(jsonPath("$.datos.carrera").doesNotExist());
     }
 
     @Test
@@ -247,6 +301,14 @@ class WebControllerTests {
 
         ConfirmarApuestaPayload(String contrasenia) {
             this.contrasenia = contrasenia;
+        }
+    }
+
+    private static class SeleccionCarreraRequestPayload {
+        public int idCarrera;
+
+        SeleccionCarreraRequestPayload(int idCarrera) {
+            this.idCarrera = idCarrera;
         }
     }
 }
