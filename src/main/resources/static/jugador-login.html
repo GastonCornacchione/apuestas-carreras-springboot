@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Zona de Jugadores - Hipódromo MalaPata</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="login-page player-login-page">
+    <main class="login-shell">
+        <section class="login-panel player-login-panel" aria-labelledby="login-title">
+            <div class="brand-mark player-brand-mark" aria-hidden="true">MP</div>
+            <h1 id="login-title">Hipódromo MalaPata</h1>
+            <p class="login-subtitle">Zona de Jugadores</p>
+
+            <form id="jugador-login-form" class="form-stack" method="post" novalidate>
+                <div class="field">
+                    <label for="nombreUsuario">Nombre de usuario</label>
+                    <input id="nombreUsuario" name="nombreUsuario" type="text" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="contrasenia">Contraseña</label>
+                    <input id="contrasenia" name="contrasenia" type="password" autocomplete="current-password">
+                </div>
+                <button class="button button-player button-full" type="submit">Ingresar</button>
+            </form>
+
+            <p id="login-error" class="message message-error hidden" aria-live="polite"></p>
+            <a class="login-back-link" href="index.html">Volver al inicio</a>
+        </section>
+    </main>
+
+    <script src="js/CommandDispatcher.js"></script>
+    <script src="js/jugador-login.js"></script>
+</body>
+</html>

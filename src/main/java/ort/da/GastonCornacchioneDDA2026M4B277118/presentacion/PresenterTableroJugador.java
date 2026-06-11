@@ -47,6 +47,7 @@ public class PresenterTableroJugador extends Presenter implements Observador {
     public void cerrarSesion() {
         dejarDeObservar();
         sesion.cerrar();
+        vista.mostrar(null);
     }
 
     @Override

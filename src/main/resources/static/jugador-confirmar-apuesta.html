@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirmar Apuesta - Hipódromo MalaPata</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="player-page">
+    <header class="app-header player-header">
+        <a class="app-brand" href="index.html">
+            <span class="brand-mark brand-mark-small player-brand-mark" aria-hidden="true">MP</span>
+            <span>Hipódromo MalaPata</span>
+        </a>
+        <a class="button button-quiet player-quiet" href="jugador-tablero.html">Volver al tablero</a>
+    </header>
+
+    <main class="confirm-shell">
+        <section class="confirm-card" aria-labelledby="confirm-title">
+            <div class="confirm-heading">
+                <p class="eyebrow">Apuesta en curso</p>
+                <h1 id="confirm-title">Confirmar apuesta</h1>
+                <p class="muted">Revisá los datos antes de confirmar.</p>
+            </div>
+
+            <p id="confirmacion-error" class="message message-error hidden" aria-live="polite"></p>
+
+            <dl class="confirm-detail">
+                <div>
+                    <dt>Número de carrera</dt>
+                    <dd id="numero-carrera">-</dd>
+                </div>
+                <div>
+                    <dt>Nombre de carrera</dt>
+                    <dd id="nombre-carrera">-</dd>
+                </div>
+                <div>
+                    <dt>Número de caballo</dt>
+                    <dd id="numero-caballo">-</dd>
+                </div>
+                <div>
+                    <dt>Nombre caballo</dt>
+                    <dd id="nombre-caballo">-</dd>
+                </div>
+                <div>
+                    <dt>Dividendo actual</dt>
+                    <dd id="dividendo-actual">-</dd>
+                </div>
+                <div>
+                    <dt>Monto apostado</dt>
+                    <dd id="monto-apostado">$ 0</dd>
+                </div>
+                <div>
+                    <dt>Modalidad</dt>
+                    <dd id="modalidad">-</dd>
+                </div>
+                <div>
+                    <dt>Costo a pagar</dt>
+                    <dd id="costo">$ 0</dd>
+                </div>
+            </dl>
+
+            <section class="possible-pay" aria-label="Posible pago">
+                <span>Posible pago si gana y no cambia el dividendo</span>
+                <strong id="posible-pago">$ 0</strong>
+            </section>
+
+            <form id="confirmar-apuesta-form" class="form-stack confirm-form" novalidate>
+                <div class="field">
+                    <label for="contrasenia">Contraseña</label>
+                    <input id="contrasenia" name="contrasenia" type="password" autocomplete="current-password">
+                </div>
+                <button class="button button-player button-full" type="submit">Confirmar apuesta</button>
+                <button id="descartar-btn" class="button button-secondary button-full" type="button">Descartar apuesta</button>
+            </form>
+        </section>
+    </main>
+
+    <script src="js/CommandDispatcher.js"></script>
+    <script src="js/jugador-confirmar-apuesta.js"></script>
+</body>
+</html>

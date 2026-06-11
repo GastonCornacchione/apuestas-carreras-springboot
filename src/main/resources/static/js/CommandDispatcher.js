@@ -13,8 +13,19 @@
             options.body = JSON.stringify(body);
         }
 
+        let response;
         try {
-            const response = await fetch(url, options);
+            response = await fetch(url, options);
+        } catch (error) {
+            console.error("Error de fetch", { method, url, error });
+            return {
+                ok: false,
+                datos: null,
+                mensaje: "No se pudo conectar con el servidor"
+            };
+        }
+
+        try {
             const payload = await parseResponse(response);
 
             if (!response.ok) {
@@ -35,23 +46,24 @@
                 mensaje: null
             };
         } catch (error) {
+            console.error("Error al procesar la respuesta", { method, url, error });
             return {
                 ok: false,
                 datos: null,
-                mensaje: "No se pudo conectar con el servidor"
+                mensaje: "No se pudo procesar la respuesta del servidor"
             };
         }
     }
 
     async function parseResponse(response) {
         const contentType = response.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-            return response.json();
-        }
-
         const text = await response.text();
         if (!text) {
             return null;
+        }
+
+        if (contentType.includes("application/json")) {
+            return JSON.parse(text);
         }
 
         return {
@@ -73,7 +85,7 @@
         if (!element) {
             return;
         }
-        element.textContent = mensaje || "Ocurrió un error";
+        element.textContent = mensaje || "Ocurrio un error";
         element.classList.remove("hidden");
     }
 

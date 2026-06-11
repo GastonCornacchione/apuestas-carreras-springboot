@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tablero del Jugador - Hipódromo MalaPata</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="player-page">
+    <header class="app-header player-header">
+        <a class="app-brand" href="index.html">
+            <span class="brand-mark brand-mark-small player-brand-mark" aria-hidden="true">MP</span>
+            <span>Hipódromo MalaPata</span>
+        </a>
+        <button id="logout-btn" class="button button-quiet player-quiet" type="button">Cerrar sesión</button>
+    </header>
+
+    <main class="page player-shell">
+        <section class="player-heading" aria-labelledby="tablero-title">
+            <div>
+                <p class="eyebrow">Zona de Jugadores</p>
+                <h1 id="tablero-title">Tablero del Jugador</h1>
+            </div>
+            <div class="player-name">
+                <span>Jugador</span>
+                <strong id="nombre-completo">-</strong>
+            </div>
+        </section>
+
+        <p id="tablero-error" class="message message-error hidden" aria-live="polite"></p>
+
+        <section class="summary-grid player-summary" aria-label="Resumen del jugador">
+            <article class="metric-card player-metric">
+                <span>Saldo actual</span>
+                <strong id="saldo-actual">$ 0</strong>
+            </article>
+            <article class="metric-card player-metric">
+                <span>Total apostado</span>
+                <strong id="total-apostado">$ 0</strong>
+            </article>
+            <article class="metric-card player-metric">
+                <span>Total ganado</span>
+                <strong id="total-ganado">$ 0</strong>
+            </article>
+        </section>
+
+        <section class="player-layout">
+            <div class="player-main-column">
+                <section class="table-section" aria-labelledby="carreras-title">
+                    <div class="section-heading">
+                        <h2 id="carreras-title">Carreras disponibles para apostar</h2>
+                        <span id="carreras-count" class="count-pill player-pill">0 carreras</span>
+                    </div>
+                    <div id="carreras-apostables" class="race-card-grid"></div>
+                </section>
+
+                <section class="table-section" aria-labelledby="apuestas-title">
+                    <div class="section-heading">
+                        <h2 id="apuestas-title">Apuestas realizadas</h2>
+                    </div>
+                    <div class="table-wrap player-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Número carrera</th>
+                                    <th>Nombre carrera</th>
+                                    <th>Número caballo</th>
+                                    <th>Nombre caballo</th>
+                                    <th>Monto apostado</th>
+                                    <th>Modalidad</th>
+                                    <th>Monto cobrado</th>
+                                    <th>Dividendo final</th>
+                                    <th>Estatus</th>
+                                </tr>
+                            </thead>
+                            <tbody id="apuestas-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="bet-panel" aria-labelledby="apuesta-title">
+                <h2 id="apuesta-title">Nueva apuesta</h2>
+                <form id="apuesta-form" class="form-stack" novalidate>
+                    <div class="field">
+                        <label for="carrera-select">Carrera</label>
+                        <select id="carrera-select" name="carrera"></select>
+                    </div>
+                    <div class="field">
+                        <label for="caballo-select">Caballo participante</label>
+                        <select id="caballo-select" name="caballo"></select>
+                    </div>
+                    <div class="field">
+                        <label for="modalidad-select">Modalidad de apuesta</label>
+                        <select id="modalidad-select" name="modalidad"></select>
+                    </div>
+                    <div class="field">
+                        <label for="monto">Monto</label>
+                        <input id="monto" name="monto" type="number" min="0" step="1" inputmode="decimal">
+                    </div>
+                    <button class="button button-player button-full" type="submit">Iniciar apuesta</button>
+                </form>
+
+                <section class="modalidades-panel" aria-labelledby="modalidades-title">
+                    <h2 id="modalidades-title">Modalidades disponibles</h2>
+                    <div id="modalidades-list" class="modalidad-list"></div>
+                </section>
+            </aside>
+        </section>
+    </main>
+
+    <script src="js/CommandDispatcher.js"></script>
+    <script src="js/jugador-tablero.js"></script>
+</body>
+</html>
