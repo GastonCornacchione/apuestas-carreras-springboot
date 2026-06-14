@@ -8,8 +8,9 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
 
-public class PresenterConfirmarApuesta extends Presenter implements Observador {
+public class PresenterConfirmarApuesta extends Presenter implements Observador, SuscripcionObservador {
 
     private Jugador jugadorObservado;
     private Carrera carreraObservada;
@@ -33,7 +34,8 @@ public class PresenterConfirmarApuesta extends Presenter implements Observador {
             Apuesta apuestaEnCurso = sesion.requerirApuestaEnCurso();
             fachada.confirmarApuesta(apuestaEnCurso.getJugador(), apuestaEnCurso, contrasenia);
             sesion.limpiarApuestaEnCurso();
-            dejarDeObservar();
+            cerrar();
+            sesion.cerrarSuscripcionObservador(SesionUsuario.PRESENTER_CONFIRMAR_APUESTA);
             vista.mostrar(null);
         } catch (Exception e) {
             mostrarError(e);
@@ -44,7 +46,8 @@ public class PresenterConfirmarApuesta extends Presenter implements Observador {
         try {
             fachada.cancelarApuesta(sesion.requerirApuestaEnCurso());
             sesion.limpiarApuestaEnCurso();
-            dejarDeObservar();
+            cerrar();
+            sesion.cerrarSuscripcionObservador(SesionUsuario.PRESENTER_CONFIRMAR_APUESTA);
             vista.mostrar(null);
         } catch (Exception e) {
             mostrarError(e);
@@ -92,7 +95,8 @@ public class PresenterConfirmarApuesta extends Presenter implements Observador {
         carreraObservada.agregarObservador(this);
     }
 
-    private void dejarDeObservar() {
+    @Override
+    public void cerrar() {
         if (jugadorObservado != null) {
             jugadorObservado.quitarObservador(this);
             jugadorObservado = null;

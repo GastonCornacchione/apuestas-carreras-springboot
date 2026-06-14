@@ -11,8 +11,9 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
 
-public class PresenterTableroJugador extends Presenter implements Observador {
+public class PresenterTableroJugador extends Presenter implements Observador, SuscripcionObservador {
 
     private Jugador jugadorObservado;
     private final List<Carrera> carrerasObservadas = new ArrayList<>();
@@ -25,7 +26,7 @@ public class PresenterTableroJugador extends Presenter implements Observador {
         try {
             Jugador jugador = requerirJugador();
             observarJugador(jugador);
-            observarCarreras(fachada.obtenerCarrerasApostables());
+            observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
             vista.mostrar(fachada.obtenerTableroJugador(jugador));
         } catch (Exception e) {
             mostrarError(e);
@@ -35,6 +36,8 @@ public class PresenterTableroJugador extends Presenter implements Observador {
     public void iniciarApuesta(int idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
         try {
             Jugador jugador = requerirJugador();
+            observarJugador(jugador);
+            observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
             Carrera carrera = fachada.buscarCarreraApostablePorNumero(idCarrera);
             Apuesta apuestaEnCurso = fachada.prepararApuesta(jugador, carrera, numeroParticipante,
                     nombreModalidad, monto);
@@ -47,7 +50,7 @@ public class PresenterTableroJugador extends Presenter implements Observador {
     }
 
     public void cerrarSesion() {
-        dejarDeObservar();
+        cerrar();
         sesion.cerrar();
         vista.mostrar(null);
     }
@@ -56,6 +59,7 @@ public class PresenterTableroJugador extends Presenter implements Observador {
     public void actualizar(Object evento) {
         try {
             Jugador jugador = requerirJugador();
+            observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
             TableroJugadorDTO tablero = fachada.obtenerTableroJugador(jugador);
             vista.mostrar(tablero);
             enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_JUGADOR, tablero);
@@ -90,7 +94,8 @@ public class PresenterTableroJugador extends Presenter implements Observador {
         carrerasObservadas.addAll(carreras);
     }
 
-    private void dejarDeObservar() {
+    @Override
+    public void cerrar() {
         if (jugadorObservado != null) {
             jugadorObservado.quitarObservador(this);
             jugadorObservado = null;

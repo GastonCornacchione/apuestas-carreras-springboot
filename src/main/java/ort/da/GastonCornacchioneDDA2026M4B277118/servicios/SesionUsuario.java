@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
@@ -11,17 +13,25 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.ConexionNavegador;
 
 public class SesionUsuario {
 
+    public static final String PRESENTER_TABLERO_ADMIN = "PRESENTER_TABLERO_ADMIN";
+    public static final String PRESENTER_GESTION_CARRERA = "PRESENTER_GESTION_CARRERA";
+    public static final String PRESENTER_TABLERO_JUGADOR = "PRESENTER_TABLERO_JUGADOR";
+    public static final String PRESENTER_CONFIRMAR_APUESTA = "PRESENTER_CONFIRMAR_APUESTA";
+
     private Usuario usuarioActual;
     private Apuesta apuestaEnCurso;
     private Jornada jornadaSeleccionada;
     private Carrera carreraSeleccionada;
     private ConexionNavegador conexionNavegador;
+    private final Map<String, SuscripcionObservador> suscripcionesObservadores = new HashMap<>();
 
     public void iniciar(Usuario usuario) {
+        cerrarSuscripcionesObservadores();
         usuarioActual = usuario;
     }
 
     public void cerrar() {
+        cerrarSuscripcionesObservadores();
         cerrarConexionNavegador();
         usuarioActual = null;
         apuestaEnCurso = null;
@@ -100,5 +110,25 @@ public class SesionUsuario {
             conexionNavegador.cerrar();
             conexionNavegador = null;
         }
+    }
+
+    public <T extends SuscripcionObservador> T registrarSuscripcionObservador(String clave, T suscripcion) {
+        SuscripcionObservador anterior = suscripcionesObservadores.put(clave, suscripcion);
+        if (anterior != null && anterior != suscripcion) {
+            anterior.cerrar();
+        }
+        return suscripcion;
+    }
+
+    public void cerrarSuscripcionObservador(String clave) {
+        SuscripcionObservador suscripcion = suscripcionesObservadores.remove(clave);
+        if (suscripcion != null) {
+            suscripcion.cerrar();
+        }
+    }
+
+    public void cerrarSuscripcionesObservadores() {
+        suscripcionesObservadores.values().forEach(SuscripcionObservador::cerrar);
+        suscripcionesObservadores.clear();
     }
 }

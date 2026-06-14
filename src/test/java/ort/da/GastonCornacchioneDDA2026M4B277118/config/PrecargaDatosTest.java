@@ -33,7 +33,7 @@ class PrecargaDatosTest {
         assertEquals("Usuario Administrador", administrador.getNombreCompleto());
         assertEquals("Usuario Jugador", jugador.getNombreCompleto());
         assertEquals(2000, jugador.getSaldoDisponible(), DELTA);
-        assertEquals(0.10, fachada.getHipodromo().getPorcentajeComision(), DELTA);
+        assertEquals(0.10, fachada.getPorcentajeComision(), DELTA);
         assertEquals(3, fachada.getModalidades().size());
 
         assertTrue(fachada.getUsuarios().stream().filter(Administrador.class::isInstance).count() >= 2);

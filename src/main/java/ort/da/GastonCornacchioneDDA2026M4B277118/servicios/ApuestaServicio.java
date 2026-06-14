@@ -69,9 +69,6 @@ public class ApuestaServicio {
     public TableroJugadorDTO construirTableroJugador(Jugador jugador, List<Jornada> jornadas,
             List<ModalidadApuesta> modalidades) {
         List<CarreraApostableDTO> carrerasApostables = carrerasApostables(jornadas);
-        if (carrerasApostables.isEmpty()) {
-            throw new NegocioException("No hay carreras abiertas");
-        }
         List<ApuestaJugadorDTO> apuestas = apuestasOrdenadas(jugador, jornadas);
         double totalApostado = jugador.getApuestas().stream().mapToDouble(Apuesta::calcularCosto).sum();
         double totalGanado = jugador.getApuestas().stream()

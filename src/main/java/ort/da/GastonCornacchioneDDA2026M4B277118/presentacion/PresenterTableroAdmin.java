@@ -7,8 +7,9 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
 
-public class PresenterTableroAdmin extends Presenter implements Observador {
+public class PresenterTableroAdmin extends Presenter implements Observador, SuscripcionObservador {
 
     private Jornada jornadaObservada;
 
@@ -59,7 +60,9 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
     public void seleccionarCarrera(int idCarrera) {
         try {
             requerirAdministradorActual();
-            Carrera carrera = fachada.buscarCarreraPorNumero(sesion.requerirJornadaSeleccionada(), idCarrera);
+            Jornada jornada = sesion.requerirJornadaSeleccionada();
+            observarJornada(jornada);
+            Carrera carrera = fachada.buscarCarreraPorNumero(jornada, idCarrera);
             sesion.setCarreraSeleccionada(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
         } catch (Exception e) {
@@ -129,6 +132,14 @@ public class PresenterTableroAdmin extends Presenter implements Observador {
             enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_ADMIN, tablero);
         } catch (Exception e) {
             mostrarError(e);
+        }
+    }
+
+    @Override
+    public void cerrar() {
+        if (jornadaObservada != null) {
+            jornadaObservada.quitarObservador(this);
+            jornadaObservada = null;
         }
     }
 

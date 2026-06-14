@@ -9,7 +9,11 @@
             return;
         }
 
-        eventSource = new EventSource("/sse/conectar");
+        eventSource = new EventSource("/sse/conectar", { withCredentials: true });
+
+        eventSource.onopen = () => {
+            console.info("SSE conectado");
+        };
 
         eventSource.onmessage = (event) => {
             if (!event.data) {
@@ -17,6 +21,7 @@
             }
             try {
                 const mensaje = JSON.parse(event.data);
+                console.info("SSE mensaje recibido", mensaje);
                 if (typeof window.procesarMensajeSSE === "function") {
                     window.procesarMensajeSSE(mensaje);
                 }
@@ -26,7 +31,7 @@
         };
 
         eventSource.onerror = (error) => {
-            console.error("Error de conexion SSE", error);
+            console.error("SSE error", error);
         };
 
         window.addEventListener("beforeunload", () => {

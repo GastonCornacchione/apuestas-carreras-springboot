@@ -6,8 +6,9 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
 
-public class PresenterGestionCarrera extends Presenter implements Observador {
+public class PresenterGestionCarrera extends Presenter implements Observador, SuscripcionObservador {
 
     private Carrera carreraObservada;
 
@@ -29,7 +30,9 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
     public void abrirCarrera() {
         try {
             requerirAdministradorActual();
-            fachada.abrirCarrera(sesion.requerirCarreraSeleccionada());
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            observarCarrera(carrera);
+            fachada.abrirCarrera(carrera);
             cargarCarrera();
         } catch (Exception e) {
             mostrarError(e);
@@ -39,7 +42,9 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
     public void cerrarCarrera() {
         try {
             requerirAdministradorActual();
-            fachada.cerrarCarrera(sesion.requerirCarreraSeleccionada());
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            observarCarrera(carrera);
+            fachada.cerrarCarrera(carrera);
             cargarCarrera();
         } catch (Exception e) {
             mostrarError(e);
@@ -49,7 +54,9 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
     public void finalizarCarrera(int numeroParticipanteGanador) {
         try {
             requerirAdministradorActual();
-            fachada.finalizarCarrera(sesion.requerirCarreraSeleccionada(), numeroParticipanteGanador);
+            Carrera carrera = sesion.requerirCarreraSeleccionada();
+            observarCarrera(carrera);
+            fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
             cargarCarrera();
         } catch (Exception e) {
             mostrarError(e);
@@ -66,6 +73,14 @@ public class PresenterGestionCarrera extends Presenter implements Observador {
             enviarSSE(MensajeSSE.ACTUALIZAR_GESTION_CARRERA, gestion);
         } catch (Exception e) {
             mostrarError(e);
+        }
+    }
+
+    @Override
+    public void cerrar() {
+        if (carreraObservada != null) {
+            carreraObservada.quitarObservador(this);
+            carreraObservada = null;
         }
     }
 

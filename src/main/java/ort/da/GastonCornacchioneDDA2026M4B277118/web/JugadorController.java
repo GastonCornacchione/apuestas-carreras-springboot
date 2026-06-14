@@ -13,6 +13,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterLoginJuga
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterTableroJugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.RespuestaRest;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.VistaRest;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.web.dto.ConfirmarApuestaRequest;
 import ort.da.GastonCornacchioneDDA2026M4B277118.web.dto.IniciarApuestaRequest;
 import ort.da.GastonCornacchioneDDA2026M4B277118.web.dto.JugadorLoginRequest;
@@ -41,8 +42,7 @@ public class JugadorController {
     @GetMapping("/tablero")
     public RespuestaRest tablero(HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterTableroJugador presenter = new PresenterTableroJugador(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterTableroJugador presenter = presenterTableroJugador(vista, session);
         presenter.cargarTablero();
         return vista.getRespuesta();
     }
@@ -50,8 +50,7 @@ public class JugadorController {
     @PostMapping("/apuesta/iniciar")
     public RespuestaRest iniciarApuesta(@RequestBody IniciarApuestaRequest request, HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterTableroJugador presenter = new PresenterTableroJugador(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterTableroJugador presenter = presenterTableroJugador(vista, session);
         presenter.iniciarApuesta(request.getIdCarrera(), request.getNumeroParticipante(),
                 request.getNombreModalidad(), request.getMonto());
         return vista.getRespuesta();
@@ -60,8 +59,7 @@ public class JugadorController {
     @GetMapping("/apuesta/confirmacion")
     public RespuestaRest confirmacion(HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterConfirmarApuesta presenter = new PresenterConfirmarApuesta(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterConfirmarApuesta presenter = presenterConfirmarApuesta(vista, session);
         presenter.cargarConfirmacion();
         return vista.getRespuesta();
     }
@@ -69,8 +67,7 @@ public class JugadorController {
     @PostMapping("/apuesta/confirmar")
     public RespuestaRest confirmarApuesta(@RequestBody ConfirmarApuestaRequest request, HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterConfirmarApuesta presenter = new PresenterConfirmarApuesta(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterConfirmarApuesta presenter = presenterConfirmarApuesta(vista, session);
         presenter.confirmar(request.getContrasenia());
         return vista.getRespuesta();
     }
@@ -78,8 +75,7 @@ public class JugadorController {
     @PostMapping("/apuesta/descartar")
     public RespuestaRest descartarApuesta(HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterConfirmarApuesta presenter = new PresenterConfirmarApuesta(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterConfirmarApuesta presenter = presenterConfirmarApuesta(vista, session);
         presenter.descartar();
         return vista.getRespuesta();
     }
@@ -87,10 +83,21 @@ public class JugadorController {
     @PostMapping("/logout")
     public RespuestaRest logout(HttpSession session) {
         VistaRest vista = new VistaRest();
-        PresenterTableroJugador presenter = new PresenterTableroJugador(fachada, vista,
-                sesionManagerWeb.obtenerSesionUsuario(session));
+        PresenterTableroJugador presenter = presenterTableroJugador(vista, session);
         presenter.cerrarSesion();
         sesionManagerWeb.cerrarSesionUsuario(session);
         return vista.getRespuesta();
+    }
+
+    private PresenterTableroJugador presenterTableroJugador(VistaRest vista, HttpSession session) {
+        SesionUsuario sesion = sesionManagerWeb.obtenerSesionUsuario(session);
+        return sesion.registrarSuscripcionObservador(SesionUsuario.PRESENTER_TABLERO_JUGADOR,
+                new PresenterTableroJugador(fachada, vista, sesion));
+    }
+
+    private PresenterConfirmarApuesta presenterConfirmarApuesta(VistaRest vista, HttpSession session) {
+        SesionUsuario sesion = sesionManagerWeb.obtenerSesionUsuario(session);
+        return sesion.registrarSuscripcionObservador(SesionUsuario.PRESENTER_CONFIRMAR_APUESTA,
+                new PresenterConfirmarApuesta(fachada, vista, sesion));
     }
 }

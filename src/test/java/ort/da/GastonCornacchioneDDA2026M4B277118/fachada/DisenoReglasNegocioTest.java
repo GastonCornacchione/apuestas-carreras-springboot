@@ -3,8 +3,11 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.fachada;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -13,6 +16,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Hipodromo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Caballo;
@@ -21,7 +25,17 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadSimple;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterConfirmarApuesta;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterGestionCarrera;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterLoginAdmin;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterLoginJugador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterTableroAdmin;
+import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterTableroJugador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.ServicioHipodromo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.web.AdminController;
+import ort.da.GastonCornacchioneDDA2026M4B277118.web.JugadorController;
+import ort.da.GastonCornacchioneDDA2026M4B277118.web.SseController;
 
 class DisenoReglasNegocioTest {
 
@@ -43,7 +57,7 @@ class DisenoReglasNegocioTest {
         fachada.crearApuesta("A2", jugadorDos, escenario.carrera(), new ModalidadSimple(),
                 List.of(escenario.segunda()), BigDecimal.valueOf(100));
 
-        assertEquals(0.10, fachada.getHipodromo().getPorcentajeComision(), DELTA);
+        assertEquals(0.10, fachada.getPorcentajeComision(), DELTA);
         assertEquals(20, escenario.carrera().calcularTotalComisiones(), DELTA);
         assertEquals(1.8, escenario.primera().getDividendo().getFactor().doubleValue(), DELTA);
         assertEquals(1.8, escenario.segunda().getDividendo().getFactor().doubleValue(), DELTA);
@@ -54,6 +68,31 @@ class DisenoReglasNegocioTest {
         for (Field field : Fachada.class.getDeclaredFields()) {
             assertFalse(SesionUsuario.class.equals(field.getType()));
         }
+    }
+
+    @Test
+    void fachadaNoTieneAtributoDeTipoHipodromo() {
+        for (Field field : Fachada.class.getDeclaredFields()) {
+            assertFalse(Hipodromo.class.equals(field.getType()));
+        }
+    }
+
+    @Test
+    void fachadaDelegaAccesoRaizEnServicioHipodromo() {
+        boolean tieneServicioHipodromo = List.of(Fachada.class.getDeclaredFields()).stream()
+                .anyMatch(field -> ServicioHipodromo.class.equals(field.getType()));
+
+        assertTrue(tieneServicioHipodromo);
+    }
+
+    @Test
+    void controllersYPresentersNoDependenDirectamenteDeHipodromo() {
+        List<Class<?>> clasesPresentacion = List.of(AdminController.class, JugadorController.class,
+                SseController.class, PresenterLoginAdmin.class, PresenterLoginJugador.class,
+                PresenterTableroAdmin.class, PresenterGestionCarrera.class, PresenterTableroJugador.class,
+                PresenterConfirmarApuesta.class);
+
+        clasesPresentacion.forEach(this::assertNoUsaHipodromoDirectamente);
     }
 
     @Test
@@ -124,5 +163,22 @@ class DisenoReglasNegocioTest {
 
     private record Escenario(Carrera carrera, Participacion primera, Participacion segunda,
             Dividendo dividendoPrimera, Dividendo dividendoSegunda) {
+    }
+
+    private void assertNoUsaHipodromoDirectamente(Class<?> clase) {
+        for (Field field : clase.getDeclaredFields()) {
+            assertFalse(Hipodromo.class.equals(field.getType()), clase.getSimpleName());
+        }
+        for (Constructor<?> constructor : clase.getDeclaredConstructors()) {
+            for (Class<?> parametro : constructor.getParameterTypes()) {
+                assertFalse(Hipodromo.class.equals(parametro), clase.getSimpleName());
+            }
+        }
+        for (Method method : clase.getDeclaredMethods()) {
+            assertFalse(Hipodromo.class.equals(method.getReturnType()), clase.getSimpleName());
+            for (Class<?> parametro : method.getParameterTypes()) {
+                assertFalse(Hipodromo.class.equals(parametro), clase.getSimpleName());
+            }
+        }
     }
 }
