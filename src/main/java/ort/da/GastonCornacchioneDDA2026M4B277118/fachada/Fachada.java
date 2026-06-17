@@ -146,10 +146,6 @@ public class Fachada {
         return hipodromoServicio.obtenerCarrerasNoFinalizadas();
     }
 
-    public Carrera buscarCarreraApostablePorNumero(int numeroCarrera) {
-        return hipodromoServicio.buscarCarreraApostablePorNumero(numeroCarrera);
-    }
-
     public Carrera buscarCarreraApostablePorId(String idCarrera) {
         return hipodromoServicio.buscarCarreraApostablePorId(idCarrera);
     }

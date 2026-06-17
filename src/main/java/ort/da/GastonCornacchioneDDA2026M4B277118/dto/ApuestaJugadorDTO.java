@@ -23,11 +23,7 @@ public class ApuestaJugadorDTO {
     private final String estatus;
     private final boolean ganadora;
 
-    public ApuestaJugadorDTO(Apuesta apuesta) {
-        this(apuesta.getCarrera().getFechaHora().toLocalDate(), 0, apuesta);
-    }
-
-    public ApuestaJugadorDTO(LocalDate fecha, int numeroCarrera, Apuesta apuesta) {
+    public ApuestaJugadorDTO(LocalDate fecha, int numeroCarrera, Apuesta apuesta, String estatus) {
         this.id = apuesta.getId();
         this.fecha = fecha;
         this.numeroCarrera = numeroCarrera;
@@ -40,7 +36,7 @@ public class ApuestaJugadorDTO {
         this.costo = apuesta.calcularCosto();
         this.montoCobrado = apuesta.getPago() != null ? apuesta.getPago().getImporte().doubleValue() : null;
         this.dividendoFinal = obtenerDividendoFinal(apuesta);
-        this.estatus = apuesta.getCarrera().estaFinalizada() ? "Finalizada" : "Por correr";
+        this.estatus = estatus;
         this.ganadora = apuesta.getCarrera().estaFinalizada() && apuesta.esGanadora();
     }
 

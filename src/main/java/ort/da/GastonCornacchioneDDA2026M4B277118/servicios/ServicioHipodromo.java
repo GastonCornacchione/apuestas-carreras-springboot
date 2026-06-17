@@ -99,14 +99,6 @@ public class ServicioHipodromo {
                 .toList();
     }
 
-    public Carrera buscarCarreraApostablePorNumero(int numeroCarrera) {
-        List<Carrera> carrerasApostables = obtenerCarrerasApostables();
-        if (numeroCarrera < 1 || numeroCarrera > carrerasApostables.size()) {
-            throw new NegocioException("No hay carrera seleccionada");
-        }
-        return carrerasApostables.get(numeroCarrera - 1);
-    }
-
     public Carrera buscarCarreraApostablePorId(String idCarrera) {
         if (idCarrera == null || idCarrera.isBlank()) {
             throw new NegocioException("No hay carrera seleccionada");

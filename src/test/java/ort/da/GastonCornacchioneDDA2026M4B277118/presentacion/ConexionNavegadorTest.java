@@ -9,7 +9,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 class ConexionNavegadorTest {
 
     @Test
-    void cierreTardioDeEmitterAnteriorNoLimpiaConexionNueva() {
+    void reconexionSseMantieneUnaConexionActivaYNoSeAfectaPorCierreTardio() {
         ConexionNavegador conexion = new ConexionNavegador();
         SseEmitter anterior = conexion.conectar();
         SseEmitter actual = conexion.conectar();

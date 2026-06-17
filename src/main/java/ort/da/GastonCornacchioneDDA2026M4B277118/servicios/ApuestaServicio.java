@@ -108,8 +108,12 @@ public class ApuestaServicio {
         return jugador.getApuestas().stream()
                 .sorted(Comparator.comparing(Apuesta::getFechaHora).reversed())
                 .map(apuesta -> new ApuestaJugadorDTO(fechaJornada(jornadas, apuesta.getCarrera()),
-                        numeroCarrera(jornadas, apuesta.getCarrera()), apuesta))
+                        numeroCarrera(jornadas, apuesta.getCarrera()), apuesta, estatus(apuesta)))
                 .toList();
+    }
+
+    private String estatus(Apuesta apuesta) {
+        return apuesta.getCarrera().estaFinalizada() ? "Finalizada" : "Por correr";
     }
 
     private LocalDate fechaJornada(List<Jornada> jornadas, Carrera carrera) {

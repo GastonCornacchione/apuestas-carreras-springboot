@@ -6,6 +6,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
 
+/**
+ * Mantiene la conexion SSE activa de una sesion de usuario.
+ * Si el navegador reconecta, la nueva conexion reemplaza a la anterior.
+ */
 public class ConexionNavegador {
 
     private static final long TIMEOUT_MS = 30 * 60 * 1000L;

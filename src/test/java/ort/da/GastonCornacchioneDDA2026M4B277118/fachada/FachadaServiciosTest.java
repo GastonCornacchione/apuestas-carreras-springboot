@@ -26,6 +26,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadSimple;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.ServicioHipodromo;
 
 class FachadaServiciosTest {
 
@@ -131,8 +132,9 @@ class FachadaServiciosTest {
         assertEquals(2, tablero.getCarrerasProximas().getFirst().getCantidadCaballos());
         assertEquals(0, tablero.getCarrerasProximas().getFirst().getCantidadApuestas());
 
-        ApuestaJugadorDTO apuestaFinalizada = new ApuestaJugadorDTO(LocalDate.now(), 1,
-                escenario.carrera().getApuestas().getFirst());
+        ApuestaJugadorDTO apuestaFinalizada = fachada.obtenerTableroJugador(ganador)
+                .getApuestasRealizadas()
+                .getFirst();
         assertEquals("Finalizada", apuestaFinalizada.getEstatus());
         assertEquals(180, apuestaFinalizada.getMontoCobrado(), DELTA);
         assertEquals(1.8, apuestaFinalizada.getDividendoFinal(), DELTA);
@@ -189,6 +191,14 @@ class FachadaServiciosTest {
         assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().get(1).getNumero());
         assertSame(carreraFutura.carrera(), fachada.buscarCarreraApostablePorId(idFutura));
         assertSame(carreraActual.carrera(), fachada.buscarCarreraApostablePorId(carreraActual.carrera().getId()));
+    }
+
+    @Test
+    void noExponeBusquedaDeCarreraApostablePorNumero() {
+        assertThrows(NoSuchMethodException.class,
+                () -> Fachada.class.getMethod("buscarCarreraApostablePorNumero", int.class));
+        assertThrows(NoSuchMethodException.class,
+                () -> ServicioHipodromo.class.getMethod("buscarCarreraApostablePorNumero", int.class));
     }
 
     @Test
