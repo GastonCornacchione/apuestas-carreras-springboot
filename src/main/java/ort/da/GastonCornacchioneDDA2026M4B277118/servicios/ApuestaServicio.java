@@ -42,13 +42,13 @@ public class ApuestaServicio {
 
     public ConfirmacionApuestaDTO construirConfirmacionApuesta(Apuesta apuestaEnCurso, int numeroCarrera) {
         validarApuestaEnCurso(apuestaEnCurso);
+        Double dividendoActual = apuestaEnCurso.getParticipacion().obtenerFactorDividendoActualSiExiste();
+        Double posiblePago = dividendoActual != null ? apuestaEnCurso.calcularPagoPotencial() : null;
         return new ConfirmacionApuestaDTO(apuestaEnCurso.getId(), numeroCarrera,
                 apuestaEnCurso.getCarrera().getNombre(), apuestaEnCurso.getParticipacion().getNumero(),
                 apuestaEnCurso.getParticipacion().getCaballo().getNombre(),
                 apuestaEnCurso.getModalidad().getNombre(),
-                apuestaEnCurso.getParticipacion().obtenerFactorDividendoActual(), apuestaEnCurso.getMonto(),
-                apuestaEnCurso.calcularCosto(),
-                apuestaEnCurso.calcularPagoPotencial());
+                dividendoActual, apuestaEnCurso.getMonto(), apuestaEnCurso.calcularCosto(), posiblePago);
     }
 
     public ConfirmacionApuestaDTO iniciarApuesta(Jugador jugador, Carrera carrera, Participacion participacion,

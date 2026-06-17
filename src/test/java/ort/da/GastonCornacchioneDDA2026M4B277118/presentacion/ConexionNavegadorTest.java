@@ -1,26 +1,25 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
-
-import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
-import ort.da.GastonCornacchioneDDA2026M4B277118.dto.UsuarioSesionDTO;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 class ConexionNavegadorTest {
 
     @Test
-    void puedeEnviarMensajeSseSinRomper() {
+    void cierreTardioDeEmitterAnteriorNoLimpiaConexionNueva() {
         ConexionNavegador conexion = new ConexionNavegador();
-        conexion.conectar();
+        SseEmitter anterior = conexion.conectar();
+        SseEmitter actual = conexion.conectar();
+
+        conexion.limpiarSiActual(anterior);
 
         assertTrue(conexion.estaConectada());
-        assertDoesNotThrow(() -> conexion.enviar(new MensajeSSE(MensajeSSE.ACTUALIZAR_TABLERO_JUGADOR,
-                new UsuarioSesionDTO("j1", "Usuario Jugador", "Jugador"))));
 
-        conexion.cerrar();
+        conexion.limpiarSiActual(actual);
+
         assertFalse(conexion.estaConectada());
     }
 }

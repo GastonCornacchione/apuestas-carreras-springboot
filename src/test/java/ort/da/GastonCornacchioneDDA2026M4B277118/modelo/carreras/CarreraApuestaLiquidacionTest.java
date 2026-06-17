@@ -82,7 +82,7 @@ class CarreraApuestaLiquidacionTest {
 
         assertEquals(1, escenario.primera().getDividendo().getFactor().doubleValue(), DELTA);
         assertFalse(escenario.primera().getDividendo().esValido());
-        assertEquals(0, escenario.segunda().getDividendo().getFactor().doubleValue(), DELTA);
+        assertNull(escenario.segunda().getDividendo().getFactor());
     }
 
     @Test

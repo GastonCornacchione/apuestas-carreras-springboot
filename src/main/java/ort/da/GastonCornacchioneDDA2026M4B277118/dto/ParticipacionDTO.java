@@ -21,8 +21,12 @@ public class ParticipacionDTO {
         this.nombreCaballo = participacion.getCaballo().getNombre();
         this.totalApostado = participacion.calcularTotalApostado();
         this.cantidadApuestas = participacion.calcularCantidadApuestas();
-        this.factorDividendo = dividendo != null ? dividendo.getFactor().doubleValue() : null;
-        this.factorDividendoFinal = dividendoFinal != null ? dividendoFinal.getFactor().doubleValue() : null;
+        this.factorDividendo = dividendo != null && dividendo.getFactor() != null
+                ? dividendo.getFactor().doubleValue()
+                : null;
+        this.factorDividendoFinal = dividendoFinal != null && dividendoFinal.getFactor() != null
+                ? dividendoFinal.getFactor().doubleValue()
+                : null;
         this.dividendoValido = dividendo != null && dividendo.esValido();
         this.posicionFinal = participacion.getPosicionFinal();
     }

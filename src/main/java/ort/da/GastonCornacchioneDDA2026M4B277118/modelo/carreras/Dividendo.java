@@ -16,7 +16,7 @@ public class Dividendo {
 
     private Dividendo(ModalidadApuesta modalidad, BigDecimal factor, boolean valido) {
         this.modalidad = modalidad;
-        this.factor = factor;
+        this.factor = BigDecimal.ZERO.equals(factor) ? null : factor;
         this.valido = valido;
     }
 
@@ -33,6 +33,11 @@ public class Dividendo {
         this.valido = valido;
     }
 
+    public void limpiarFactor() {
+        factor = null;
+        valido = false;
+    }
+
     public Dividendo copiar() {
         return new Dividendo(modalidad, factor, valido);
     }
@@ -46,6 +51,6 @@ public class Dividendo {
     }
 
     public boolean esValido() {
-        return valido;
+        return factor != null && valido;
     }
 }

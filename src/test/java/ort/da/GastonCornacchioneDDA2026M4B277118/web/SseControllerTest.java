@@ -21,6 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -156,6 +157,13 @@ class SseControllerTest {
 
         assertTrue(conexionAdmin.tieneMensaje(MensajeSSE.ACTUALIZAR_GESTION_CARRERA));
         assertTrue(conexionAdmin.datosDe(MensajeSSE.ACTUALIZAR_GESTION_CARRERA) instanceof GestionCarreraDTO);
+        GestionCarreraDTO gestion = (GestionCarreraDTO) conexionAdmin
+                .datosDe(MensajeSSE.ACTUALIZAR_GESTION_CARRERA);
+        assertEquals(100, gestion.getTotalApostado(), 0.001);
+        assertFalse(gestion.getParticipaciones().isEmpty());
+        assertEquals(1, gestion.getParticipaciones().getFirst().getCantidadApuestas());
+        assertEquals(100, gestion.getParticipaciones().getFirst().getTotalApostado(), 0.001);
+        assertTrue(gestion.getParticipaciones().getFirst().getFactorDividendo() > 0);
         assertFalse(conexionAdmin.contieneEntidadDominio());
         assertEquals(1, carrera.getApuestas().size());
     }
@@ -341,7 +349,20 @@ class SseControllerTest {
     }
 
     private void marcarDividendosValidos(Carrera carrera) {
-        carrera.getDividendos().forEach(dividendo -> fachada.marcarDividendoValido(carrera, dividendo));
+        ModalidadApuesta simple = fachada.getModalidades().stream()
+                .filter(modalidad -> modalidad.getNombre().equalsIgnoreCase("Simple"))
+                .findFirst()
+                .orElseThrow();
+        carrera.getParticipaciones().stream()
+                .filter(participacion -> participacion.calcularCantidadApuestas() == 0)
+                .forEach(participacion -> {
+                    Jugador jugador = fachada.registrarJugador("J-SSE-" + carrera.getId() + "-"
+                            + participacion.getNumero(),
+                            "jugador-sse-" + carrera.getId() + "-" + participacion.getNumero(),
+                            "Jugador SSE " + participacion.getNumero(), "ok", BigDecimal.valueOf(1000));
+                    fachada.crearApuesta("A-SSE-" + carrera.getId() + "-" + participacion.getNumero(),
+                            jugador, carrera, simple, List.of(participacion), BigDecimal.valueOf(100));
+                });
     }
 
     private void loginAdmin(MockHttpSession session) throws Exception {

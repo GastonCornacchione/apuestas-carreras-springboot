@@ -8,20 +8,20 @@ public class ConfirmacionApuestaDTO {
     private final int numeroParticipante;
     private final String nombreCaballo;
     private final String nombreModalidad;
-    private final double dividendoActual;
+    private final Double dividendoActual;
     private final double monto;
     private final double costo;
-    private final double posiblePago;
+    private final Double posiblePago;
 
     public ConfirmacionApuestaDTO(String id, String nombreCarrera, int numeroParticipante,
-            String nombreCaballo, String nombreModalidad, double monto, double costo, double posiblePago) {
+            String nombreCaballo, String nombreModalidad, double monto, double costo, Double posiblePago) {
         this(id, 0, nombreCarrera, numeroParticipante, nombreCaballo, nombreModalidad, 0, monto, costo,
                 posiblePago);
     }
 
     public ConfirmacionApuestaDTO(String id, int numeroCarrera, String nombreCarrera, int numeroParticipante,
-            String nombreCaballo, String nombreModalidad, double dividendoActual, double monto, double costo,
-            double posiblePago) {
+            String nombreCaballo, String nombreModalidad, Double dividendoActual, double monto, double costo,
+            Double posiblePago) {
         this.id = id;
         this.numeroCarrera = numeroCarrera;
         this.nombreCarrera = nombreCarrera;
@@ -58,7 +58,7 @@ public class ConfirmacionApuestaDTO {
         return nombreModalidad;
     }
 
-    public double getDividendoActual() {
+    public Double getDividendoActual() {
         return dividendoActual;
     }
 
@@ -70,7 +70,7 @@ public class ConfirmacionApuestaDTO {
         return costo;
     }
 
-    public double getPosiblePago() {
+    public Double getPosiblePago() {
         return posiblePago;
     }
 }

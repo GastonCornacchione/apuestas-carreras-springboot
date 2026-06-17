@@ -263,10 +263,11 @@ function agregarCeldaEstatus(tr, estatus) {
 }
 
 function formatearDividendoApostable(participacion) {
-    if (!participacion.dividendoValido) {
+    if (participacion.factorDividendo === null || participacion.factorDividendo === undefined) {
         return "S/E";
     }
-    return formatearDividendo(participacion.factorDividendo);
+    const valor = formatearDividendo(participacion.factorDividendo);
+    return participacion.dividendoValido ? valor : `${valor} (No válido)`;
 }
 
 function formatearDividendo(valor) {

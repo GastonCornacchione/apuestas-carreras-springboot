@@ -99,6 +99,9 @@
     }
 
     function formatearMoneda(valor) {
+        if (valor === null || valor === undefined || valor === "") {
+            return "-";
+        }
         const numero = Number(valor || 0);
         return new Intl.NumberFormat("es-UY", {
             style: "currency",

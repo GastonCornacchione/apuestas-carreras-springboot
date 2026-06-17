@@ -106,6 +106,8 @@ public class ApuestaJugadorDTO {
 
     private Double obtenerDividendoFinal(Apuesta apuesta) {
         Dividendo dividendoFinal = apuesta.getParticipacion().getDividendoFinal();
-        return dividendoFinal != null ? dividendoFinal.getFactor().doubleValue() : null;
+        return dividendoFinal != null && dividendoFinal.getFactor() != null
+                ? dividendoFinal.getFactor().doubleValue()
+                : null;
     }
 }

@@ -115,6 +115,8 @@ public class CarreraFinalizadaDTO {
             return null;
         }
         Dividendo dividendoFinal = ganador.getDividendoFinal();
-        return dividendoFinal != null ? dividendoFinal.getFactor().doubleValue() : null;
+        return dividendoFinal != null && dividendoFinal.getFactor() != null
+                ? dividendoFinal.getFactor().doubleValue()
+                : null;
     }
 }

@@ -15,9 +15,10 @@ public class ConexionNavegador {
     public synchronized SseEmitter conectar() {
         cerrar();
         emitter = new SseEmitter(TIMEOUT_MS);
-        emitter.onCompletion(this::limpiar);
-        emitter.onTimeout(this::limpiar);
-        emitter.onError(error -> limpiar());
+        SseEmitter actual = emitter;
+        emitter.onCompletion(() -> limpiarSiActual(actual));
+        emitter.onTimeout(() -> limpiarSiActual(actual));
+        emitter.onError(error -> limpiarSiActual(actual));
         return emitter;
     }
 
@@ -37,7 +38,7 @@ public class ConexionNavegador {
             return;
         }
         SseEmitter actual = emitter;
-        limpiar();
+        limpiarSiActual(actual);
         try {
             actual.complete();
         } catch (IllegalStateException ignored) {
@@ -49,7 +50,9 @@ public class ConexionNavegador {
         return emitter != null;
     }
 
-    private synchronized void limpiar() {
-        emitter = null;
+    synchronized void limpiarSiActual(SseEmitter actual) {
+        if (emitter == actual) {
+            emitter = null;
+        }
     }
 }

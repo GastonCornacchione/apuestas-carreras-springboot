@@ -30,6 +30,10 @@ public class Participacion {
 
     public void recalcularDividendo(double totalApostadoCarrera, double comision) {
         double totalApostado = calcularTotalApostado();
+        if (totalApostado <= 0) {
+            requerirDividendo().limpiarFactor();
+            return;
+        }
         double factor = calcularFactor(totalApostadoCarrera, totalApostado, comision);
         requerirDividendo().recalcular(factor, esDividendoValido(factor));
     }
@@ -51,11 +55,25 @@ public class Participacion {
     }
 
     public double obtenerFactorDividendoFinal() {
-        return requerirDividendoFinal().getFactor().doubleValue();
+        return requerirFactor(requerirDividendoFinal());
     }
 
     public double obtenerFactorDividendoActual() {
-        return requerirDividendo().getFactor().doubleValue();
+        return requerirFactor(requerirDividendo());
+    }
+
+    public Double obtenerFactorDividendoActualSiExiste() {
+        Dividendo dividendoActual = dividendo;
+        return dividendoActual != null && dividendoActual.getFactor() != null
+                ? dividendoActual.getFactor().doubleValue()
+                : null;
+    }
+
+    public Double obtenerFactorDividendoFinalSiExiste() {
+        Dividendo dividendoFinalActual = dividendoFinal;
+        return dividendoFinalActual != null && dividendoFinalActual.getFactor() != null
+                ? dividendoFinalActual.getFactor().doubleValue()
+                : null;
     }
 
     public void validarDividendoDefinido() {
@@ -70,7 +88,7 @@ public class Participacion {
     }
 
     private double calcularFactor(double totalApostadoCarrera, double totalApostado, double comision) {
-        return totalApostado > 0 ? (totalApostadoCarrera - comision) / totalApostado : 0;
+        return (totalApostadoCarrera - comision) / totalApostado;
     }
 
     private boolean esDividendoValido(double factor) {
@@ -82,6 +100,13 @@ public class Participacion {
             throw new NegocioException("No hay dividendo final fijado para la participacion.");
         }
         return dividendoFinal;
+    }
+
+    private double requerirFactor(Dividendo dividendo) {
+        if (dividendo.getFactor() == null) {
+            throw new NegocioException("No hay dividendo definido para la participacion.");
+        }
+        return dividendo.getFactor().doubleValue();
     }
 
     public int getNumero() {
