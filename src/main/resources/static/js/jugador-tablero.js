@@ -46,7 +46,7 @@ async function iniciarApuesta(event) {
     CommandDispatcher.limpiarError("tablero-error");
 
     const respuesta = await CommandDispatcher.command("POST", "/jugador/apuesta/iniciar", {
-        idCarrera: Number(document.getElementById("carrera-select").value || 0),
+        idCarrera: document.getElementById("carrera-select").value,
         numeroParticipante: Number(document.getElementById("caballo-select").value || 0),
         nombreModalidad: document.getElementById("modalidad-select").value,
         monto: Number(document.getElementById("monto").value || 0)
@@ -90,7 +90,7 @@ function renderCarreras(carreras) {
     carreras.forEach((carrera) => {
         const card = document.createElement("article");
         card.className = "player-race-card";
-        card.dataset.numeroCarrera = carrera.numero;
+        card.dataset.idCarrera = obtenerIdCarrera(carrera);
 
         const header = document.createElement("header");
         header.className = "player-race-card-header";
@@ -139,7 +139,7 @@ function renderCarreras(carreras) {
         button.type = "button";
         button.className = "button button-small button-player";
         button.textContent = "Seleccionar";
-        button.addEventListener("click", () => seleccionarCarrera(carrera.numero));
+        button.addEventListener("click", () => seleccionarCarrera(obtenerIdCarrera(carrera)));
         card.appendChild(button);
 
         contenedor.appendChild(card);
@@ -169,14 +169,18 @@ function renderModalidades(modalidades) {
 function renderFormularioApuesta(carreras, modalidades) {
     const carreraSelect = document.getElementById("carrera-select");
     const modalidadSelect = document.getElementById("modalidad-select");
+    const carreraSeleccionada = carreraSelect.value;
 
     carreraSelect.replaceChildren();
     modalidadSelect.replaceChildren();
 
     carreraSelect.appendChild(opcion("", "Elegir carrera"));
     carreras.forEach((carrera) => {
-        carreraSelect.appendChild(opcion(carrera.numero, `${carrera.numero} - ${carrera.nombre}`));
+        carreraSelect.appendChild(opcion(obtenerIdCarrera(carrera), textoCarrera(carrera)));
     });
+    if (carreraSeleccionada && carreras.some((carrera) => obtenerIdCarrera(carrera) === carreraSeleccionada)) {
+        carreraSelect.value = carreraSeleccionada;
+    }
 
     modalidadSelect.appendChild(opcion("", "Elegir modalidad"));
     modalidades.forEach((modalidad) => {
@@ -188,9 +192,9 @@ function renderFormularioApuesta(carreras, modalidades) {
 
 function actualizarCaballosSeleccionables() {
     const caballoSelect = document.getElementById("caballo-select");
-    const numeroCarrera = Number(document.getElementById("carrera-select").value || 0);
+    const idCarrera = document.getElementById("carrera-select").value;
     const carreras = tableroActual.carrerasDisponiblesParaApostar || tableroActual.carrerasApostables || [];
-    const carrera = carreras.find((item) => Number(item.numero) === numeroCarrera);
+    const carrera = carreras.find((item) => obtenerIdCarrera(item) === idCarrera);
 
     caballoSelect.replaceChildren();
     caballoSelect.appendChild(opcion("", "Elegir caballo"));
@@ -204,8 +208,8 @@ function actualizarCaballosSeleccionables() {
     });
 }
 
-function seleccionarCarrera(numeroCarrera) {
-    document.getElementById("carrera-select").value = String(numeroCarrera);
+function seleccionarCarrera(idCarrera) {
+    document.getElementById("carrera-select").value = idCarrera;
     actualizarCaballosSeleccionables();
 }
 
@@ -238,6 +242,15 @@ function renderApuestas(apuestas) {
         agregarCeldaEstatus(tr, apuesta.estatus);
         tbody.appendChild(tr);
     });
+}
+
+function obtenerIdCarrera(carrera) {
+    return String(carrera.idCarrera || carrera.id || "");
+}
+
+function textoCarrera(carrera) {
+    const fecha = CommandDispatcher.formatearFecha(carrera.fechaJornada || carrera.fecha || carrera.fechaHora);
+    return `${carrera.numero} - ${fecha} - ${carrera.nombre || "Carrera"}`;
 }
 
 function opcion(valor, texto) {

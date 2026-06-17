@@ -2,7 +2,7 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.web.dto;
 
 public class IniciarApuestaRequest {
 
-    private int idCarrera;
+    private String idCarrera;
     private int numeroParticipante;
     private String nombreModalidad;
     private double monto;
@@ -10,11 +10,11 @@ public class IniciarApuestaRequest {
     public IniciarApuestaRequest() {
     }
 
-    public int getIdCarrera() {
+    public String getIdCarrera() {
         return idCarrera;
     }
 
-    public void setIdCarrera(int idCarrera) {
+    public void setIdCarrera(String idCarrera) {
         this.idCarrera = idCarrera;
     }
 

@@ -384,12 +384,13 @@ class SseControllerTest {
     }
 
     private void iniciarApuesta(MockHttpSession session) throws Exception {
+        String idCarrera = fachada.obtenerCarrerasApostables().getFirst().getId();
         mockMvc.perform(post("/jugador/apuesta/iniciar")
                 .session(session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"idCarrera":1,"numeroParticipante":1,"nombreModalidad":"Simple","monto":100}
-                        """))
+                        {"idCarrera":"%s","numeroParticipante":1,"nombreModalidad":"Simple","monto":100}
+                        """.formatted(idCarrera)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
     }

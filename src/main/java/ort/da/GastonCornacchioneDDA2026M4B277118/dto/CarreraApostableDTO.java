@@ -50,6 +50,10 @@ public class CarreraApostableDTO {
         return id;
     }
 
+    public String getIdCarrera() {
+        return id;
+    }
+
     public String getNombre() {
         return nombre;
     }

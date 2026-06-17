@@ -30,6 +30,16 @@ class FrontendDividendosRenderingTest {
         assertTrue(js.contains("participacion.dividendoValido ?"));
     }
 
+    @Test
+    void jugadorTableroUsaIdCarreraComoValorDelSelect() throws IOException {
+        String js = leerScript("src/main/resources/static/js/jugador-tablero.js");
+
+        assertTrue(js.contains("opcion(obtenerIdCarrera(carrera), textoCarrera(carrera))"));
+        assertTrue(js.contains("idCarrera: document.getElementById(\"carrera-select\").value"));
+        assertFalse(js.contains("opcion(carrera.numero"));
+        assertFalse(js.contains("idCarrera: Number(document.getElementById(\"carrera-select\").value"));
+    }
+
     private String leerScript(String ruta) throws IOException {
         return Files.readString(Path.of(ruta), StandardCharsets.UTF_8);
     }

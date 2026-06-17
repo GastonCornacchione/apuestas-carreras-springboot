@@ -113,11 +113,39 @@ class PresentersMvpTest {
         Escenario escenario = crearEscenarioAbierto(fachada);
         sesion.iniciar(escenario.jugador());
 
-        new PresenterTableroJugador(fachada, vista, sesion).iniciarApuesta(1, 1, "Simple", 100);
+        new PresenterTableroJugador(fachada, vista, sesion).iniciarApuesta(escenario.carrera().getId(), 1, "Simple",
+                100);
 
         assertTrue(sesion.getApuestaEnCurso().isPresent());
         assertSame(escenario.carrera(), sesion.requerirApuestaEnCurso().getCarrera());
         assertInstanceOf(ConfirmacionApuestaDTO.class, vista.ultimoDato);
+    }
+
+    @Test
+    void presenterTableroJugadorSeleccionaCarreraPorIdAunqueCambieListaApostable() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
+                BigDecimal.valueOf(1000));
+        Jornada jornadaActual = fachada.crearJornada("JA", "Jornada actual", LocalDate.now());
+        Jornada jornadaFutura = fachada.crearJornada("JF", "Jornada futura", LocalDate.now().plusDays(1));
+        Carrera carreraActual = crearCarreraBasica(fachada, jornadaActual, "C-ACTUAL");
+        Carrera carreraFutura = crearCarreraBasica(fachada, jornadaFutura, "C-FUTURA");
+        fachada.abrirCarrera(carreraFutura);
+        sesion.iniciar(jugador);
+        PresenterTableroJugador presenter = new PresenterTableroJugador(fachada, vista, sesion);
+
+        presenter.cargarTablero();
+        fachada.abrirCarrera(carreraActual);
+        presenter.iniciarApuesta(carreraFutura.getId(), 1, "Simple", 100);
+
+        assertSame(carreraFutura, sesion.requerirApuestaEnCurso().getCarrera());
+
+        sesion.limpiarApuestaEnCurso();
+        presenter.iniciarApuesta(carreraActual.getId(), 1, "Simple", 100);
+
+        assertSame(carreraActual, sesion.requerirApuestaEnCurso().getCarrera());
     }
 
     @Test
@@ -231,6 +259,17 @@ class PresentersMvpTest {
                 BigDecimal.ZERO);
         return new Escenario(jornada, carrera, primera, segunda, dividendoPrimera, dividendoSegunda,
                 jugador, otroJugador);
+    }
+
+    private Carrera crearCarreraBasica(Fachada fachada, Jornada jornada, String id) {
+        Carrera carrera = fachada.crearCarrera(jornada, id, "Carrera " + id, LocalDateTime.now().plusHours(1));
+        Caballo caballoUno = fachada.crearCaballo("CAB-" + id + "-1", "Caballo " + id + " 1");
+        Caballo caballoDos = fachada.crearCaballo("CAB-" + id + "-2", "Caballo " + id + " 2");
+        Participacion primera = fachada.agregarParticipacion(carrera, 1, caballoUno);
+        Participacion segunda = fachada.agregarParticipacion(carrera, 2, caballoDos);
+        fachada.agregarDividendo(carrera, primera, new ModalidadSimple(), BigDecimal.ZERO);
+        fachada.agregarDividendo(carrera, segunda, new ModalidadSimple(), BigDecimal.ZERO);
+        return carrera;
     }
 
     private static class VistaPrueba implements Vista {

@@ -107,6 +107,16 @@ public class ServicioHipodromo {
         return carrerasApostables.get(numeroCarrera - 1);
     }
 
+    public Carrera buscarCarreraApostablePorId(String idCarrera) {
+        if (idCarrera == null || idCarrera.isBlank()) {
+            throw new NegocioException("No hay carrera seleccionada");
+        }
+        return obtenerCarrerasApostables().stream()
+                .filter(carrera -> idCarrera.equals(carrera.getId()))
+                .findFirst()
+                .orElseThrow(() -> new NegocioException("No hay carrera seleccionada"));
+    }
+
     public int buscarNumeroCarrera(Carrera carrera) {
         return getJornadas().stream()
                 .filter(jornada -> jornada.getCarreras().contains(carrera))

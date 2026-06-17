@@ -161,8 +161,34 @@ class FachadaServiciosTest {
         assertEquals(1, tablero.getApuestasRealizadas().size());
         assertEquals(LocalDate.now(), tablero.getCarrerasDisponiblesParaApostar().getFirst().getFechaJornada());
         assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().getFirst().getNumero());
+        assertEquals(escenario.carrera().getId(), tablero.getCarrerasDisponiblesParaApostar().getFirst().getIdCarrera());
         assertEquals(1, tablero.getApuestasRealizadas().getFirst().getNumeroCarrera());
         assertEquals("Por correr", tablero.getApuestasRealizadas().getFirst().getEstatus());
+    }
+
+    @Test
+    void buscarCarreraApostablePorIdNoDependeDelNumeroDeJornadaNiDelOrden() {
+        Fachada fachada = new Fachada();
+        Jornada jornadaActual = fachada.crearJornada("J1", "Actual", LocalDate.now());
+        Jornada jornadaFutura = fachada.crearJornada("J2", "Futura", LocalDate.now().plusDays(1));
+        Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
+                BigDecimal.valueOf(1000));
+        EscenarioCarrera carreraActual = crearCarreraConDividendos(fachada, jornadaActual, "C-ACTUAL",
+                BigDecimal.ZERO);
+        EscenarioCarrera carreraFutura = crearCarreraConDividendos(fachada, jornadaFutura, "C-FUTURA",
+                BigDecimal.ZERO);
+
+        fachada.abrirCarrera(carreraFutura.carrera());
+        String idFutura = fachada.obtenerTableroJugador(jugador).getCarrerasDisponiblesParaApostar().getFirst()
+                .getIdCarrera();
+        fachada.abrirCarrera(carreraActual.carrera());
+        TableroJugadorDTO tablero = fachada.obtenerTableroJugador(jugador);
+
+        assertEquals(2, tablero.getCarrerasDisponiblesParaApostar().size());
+        assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().get(0).getNumero());
+        assertEquals(1, tablero.getCarrerasDisponiblesParaApostar().get(1).getNumero());
+        assertSame(carreraFutura.carrera(), fachada.buscarCarreraApostablePorId(idFutura));
+        assertSame(carreraActual.carrera(), fachada.buscarCarreraApostablePorId(carreraActual.carrera().getId()));
     }
 
     @Test

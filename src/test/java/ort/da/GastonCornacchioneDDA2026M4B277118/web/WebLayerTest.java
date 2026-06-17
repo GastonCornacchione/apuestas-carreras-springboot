@@ -107,7 +107,7 @@ public class WebLayerTest {
 
         // iniciar apuesta
         IniciarApuestaRequest iniciar = new IniciarApuestaRequest();
-        iniciar.setIdCarrera(1);
+        iniciar.setIdCarrera("C1");
         iniciar.setNumeroParticipante(1);
         iniciar.setNombreModalidad("Simple");
         iniciar.setMonto(10.0);
@@ -151,7 +151,7 @@ public class WebLayerTest {
 
         // iniciar apuesta only in s1
         IniciarApuestaRequest iniciar = new IniciarApuestaRequest();
-        iniciar.setIdCarrera(1); iniciar.setNumeroParticipante(1); iniciar.setNombreModalidad("Simple"); iniciar.setMonto(5.0);
+        iniciar.setIdCarrera("C1"); iniciar.setNumeroParticipante(1); iniciar.setNombreModalidad("Simple"); iniciar.setMonto(5.0);
 
         mockMvc.perform(post("/jugador/apuesta/iniciar").session(s1).contentType("application/json")
                         .content(objectMapper.writeValueAsString(iniciar)))

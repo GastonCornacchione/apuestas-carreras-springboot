@@ -150,6 +150,10 @@ public class Fachada {
         return hipodromoServicio.buscarCarreraApostablePorNumero(numeroCarrera);
     }
 
+    public Carrera buscarCarreraApostablePorId(String idCarrera) {
+        return hipodromoServicio.buscarCarreraApostablePorId(idCarrera);
+    }
+
     public void abrirCarrera(Carrera carrera) {
         carreraServicio.abrirCarrera(carrera);
     }

@@ -33,12 +33,12 @@ public class PresenterTableroJugador extends Presenter implements Observador, Su
         }
     }
 
-    public void iniciarApuesta(int idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
+    public void iniciarApuesta(String idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
         try {
             Jugador jugador = requerirJugador();
             observarJugador(jugador);
             observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
-            Carrera carrera = fachada.buscarCarreraApostablePorNumero(idCarrera);
+            Carrera carrera = fachada.buscarCarreraApostablePorId(idCarrera);
             Apuesta apuestaEnCurso = fachada.prepararApuesta(jugador, carrera, numeroParticipante,
                     nombreModalidad, monto);
             sesion.setCarreraSeleccionada(carrera);

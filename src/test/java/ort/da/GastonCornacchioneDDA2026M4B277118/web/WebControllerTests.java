@@ -158,7 +158,8 @@ class WebControllerTests {
         mockMvc.perform(get("/jugador/tablero").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
-                .andExpect(jsonPath("$.datos.nombreCompleto").value("Jugador Uno"));
+                .andExpect(jsonPath("$.datos.nombreCompleto").value("Jugador Uno"))
+                .andExpect(jsonPath("$.datos.carrerasDisponiblesParaApostar[0].idCarrera").value("c1"));
     }
 
     @Test
@@ -173,7 +174,7 @@ class WebControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        String apuestaPayload = objectMapper.writeValueAsString(new IniciarApuestaPayload(1, 1, "Simple", 100));
+        String apuestaPayload = objectMapper.writeValueAsString(new IniciarApuestaPayload("c1", 1, "Simple", 100));
 
         mockMvc.perform(post("/jugador/apuesta/iniciar")
                 .session(session)
@@ -208,7 +209,7 @@ class WebControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        String apuestaPayload = objectMapper.writeValueAsString(new IniciarApuestaPayload(1, 1, "Simple", 100));
+        String apuestaPayload = objectMapper.writeValueAsString(new IniciarApuestaPayload("c1", 1, "Simple", 100));
 
         mockMvc.perform(post("/jugador/apuesta/iniciar")
                 .session(session)
@@ -283,12 +284,12 @@ class WebControllerTests {
     }
 
     private static class IniciarApuestaPayload {
-        public int idCarrera;
+        public String idCarrera;
         public int numeroParticipante;
         public String nombreModalidad;
         public double monto;
 
-        IniciarApuestaPayload(int idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
+        IniciarApuestaPayload(String idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
             this.idCarrera = idCarrera;
             this.numeroParticipante = numeroParticipante;
             this.nombreModalidad = nombreModalidad;
