@@ -40,10 +40,8 @@ public class WebLayerTest {
 
     @BeforeEach
     void setup() {
-                // build MockMvc from web application context to avoid AutoConfigureMockMvc
                 this.mockMvc = org.springframework.test.web.servlet.setup.MockMvcBuilders.webAppContextSetup(wac).build();
 
-        // preparar datos mínimos: jornada, carrera abierta, participante y dividendo
         var j = fachada.crearJornada("J1", "Jornada 1", LocalDate.now());
         var c = fachada.crearCarrera(j, "C1", "Carrera 1", LocalDateTime.now().plusHours(1));
         var cab = fachada.crearCaballo("H1", "Rayo");
@@ -85,10 +83,8 @@ public class WebLayerTest {
 
     @Test
     void jugadorLoginAndTableroAndIniciarApuestaAndConfirmarIncorrecta() throws Exception {
-        // registrar jugador con contraseña y saldo
         fachada.registrarJugador("U1", "jugador1", "Jugador Uno", "p1", BigDecimal.valueOf(1000));
 
-        // login
         JugadorLoginRequest login = new JugadorLoginRequest();
         login.setNombreUsuario("jugador1");
         login.setContrasenia("p1");
@@ -100,12 +96,10 @@ public class WebLayerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        // tablero
         mockMvc.perform(get("/jugador/tablero").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        // iniciar apuesta
         IniciarApuestaRequest iniciar = new IniciarApuestaRequest();
         iniciar.setIdCarrera("C1");
         iniciar.setNumeroParticipante(1);
@@ -118,7 +112,6 @@ public class WebLayerTest {
                 .andExpect(jsonPath("$.ok").value(true))
                 .andExpect(jsonPath("$.datos.id").exists());
 
-        // confirmar con contraseña incorrecta
         ConfirmarApuestaRequest conf = new ConfirmarApuestaRequest();
         conf.setContrasenia("badpass");
 
@@ -149,7 +142,6 @@ public class WebLayerTest {
                         .content(objectMapper.writeValueAsString(l2)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(true));
 
-        // iniciar apuesta only in s1
         IniciarApuestaRequest iniciar = new IniciarApuestaRequest();
         iniciar.setIdCarrera("C1"); iniciar.setNumeroParticipante(1); iniciar.setNombreModalidad("Simple"); iniciar.setMonto(5.0);
 
@@ -157,7 +149,6 @@ public class WebLayerTest {
                         .content(objectMapper.writeValueAsString(iniciar)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(true));
 
-        // s2 should not have apuesta en curso -> confirmacion returns error
         mockMvc.perform(get("/jugador/apuesta/confirmacion").session(s2))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.ok").value(false));
     }

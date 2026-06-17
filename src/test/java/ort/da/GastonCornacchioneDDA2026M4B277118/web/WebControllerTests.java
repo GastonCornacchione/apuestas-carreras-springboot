@@ -54,7 +54,6 @@ class WebControllerTests {
         Caballo caballo2 = fachada.crearCaballo("cab2", "Trueno");
         var p1 = fachada.agregarParticipacion(carrera, 1, caballo1);
         var p2 = fachada.agregarParticipacion(carrera, 2, caballo2);
-        // add dividends for participants so modalites have factors defined
         var simple = fachada.getModalidades().stream().filter(m -> m.getNombre().equalsIgnoreCase("Simple")).findFirst().orElse(null);
         if (simple != null) {
             fachada.agregarDividendo(carrera, p1, simple, BigDecimal.valueOf(2.0));
@@ -180,7 +179,6 @@ class WebControllerTests {
                 .session(session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(apuestaPayload))
-                .andDo(org.springframework.test.web.servlet.result.MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true))
                 .andExpect(jsonPath("$.datos.nombreCarrera").value("Gran Premio"))
@@ -224,7 +222,6 @@ class WebControllerTests {
                 .session(session)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(confirmPayload))
-                .andDo(org.springframework.test.web.servlet.result.MockMvcResultHandlers.print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(false))
                 .andExpect(jsonPath("$.mensaje").value("Contraseña incorrecta"));
