@@ -15,7 +15,7 @@ public class ConfirmacionApuestaDTO {
 
     public ConfirmacionApuestaDTO(String id, String nombreCarrera, int numeroParticipante,
             String nombreCaballo, String nombreModalidad, double monto, double costo, Double posiblePago) {
-        this(id, 0, nombreCarrera, numeroParticipante, nombreCaballo, nombreModalidad, 0, monto, costo,
+        this(id, 0, nombreCarrera, numeroParticipante, nombreCaballo, nombreModalidad, 0d, monto, costo,
                 posiblePago);
     }
 
