@@ -44,6 +44,7 @@ function manejarRespuestaTablero(respuesta) {
 }
 
 function renderTablero(tablero) {
+    document.getElementById("nombre-administrador").textContent = tablero.nombreAdministrador || "-";
     document.getElementById("fecha-jornada").textContent = CommandDispatcher.formatearFecha(tablero.fechaJornada || tablero.fecha);
     document.getElementById("total-apostado").textContent = CommandDispatcher.formatearMoneda(tablero.totalApostado);
     document.getElementById("total-pagado").textContent = CommandDispatcher.formatearMoneda(tablero.totalPagado);

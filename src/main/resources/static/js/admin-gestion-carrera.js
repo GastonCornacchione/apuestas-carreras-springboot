@@ -44,7 +44,7 @@ async function finalizarCarrera() {
     CommandDispatcher.limpiarError("gestion-error");
     const ganador = document.getElementById("caballo-ganador").value;
     const respuesta = await CommandDispatcher.command("POST", "/admin/carrera/finalizar", {
-        numeroParticipanteGanador: Number(ganador || 0)
+        numeroParticipanteGanador: ganador ? Number(ganador) : null
     });
 
     if (!respuesta.ok) {
@@ -102,7 +102,7 @@ function renderParticipaciones(participaciones) {
     if (participaciones.length === 0) {
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 6;
+        td.colSpan = 5;
         td.className = "empty-state";
         td.textContent = "No hay caballos participantes para mostrar.";
         tr.appendChild(td);
@@ -117,7 +117,6 @@ function renderParticipaciones(participaciones) {
         agregarCelda(tr, formatearDividendo(participacion.factorDividendo));
         agregarCelda(tr, CommandDispatcher.formatearMoneda(participacion.totalApostado));
         agregarCelda(tr, participacion.cantidadApuestas);
-        agregarCelda(tr, participacion.dividendoValido ? "Sí" : "No");
         tbody.appendChild(tr);
     });
 }

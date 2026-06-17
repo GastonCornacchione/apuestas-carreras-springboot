@@ -23,6 +23,7 @@ import org.springframework.web.context.WebApplicationContext;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
@@ -155,7 +156,7 @@ class SseControllerTest {
         iniciarApuesta(jugadorSession);
         confirmarApuesta(jugadorSession);
 
-        assertTrue(conexionAdmin.tieneMensaje(MensajeSSE.ACTUALIZAR_GESTION_CARRERA));
+        esperarMensaje(conexionAdmin, MensajeSSE.ACTUALIZAR_GESTION_CARRERA);
         assertTrue(conexionAdmin.datosDe(MensajeSSE.ACTUALIZAR_GESTION_CARRERA) instanceof GestionCarreraDTO);
         GestionCarreraDTO gestion = (GestionCarreraDTO) conexionAdmin
                 .datosDe(MensajeSSE.ACTUALIZAR_GESTION_CARRERA);
@@ -166,6 +167,46 @@ class SseControllerTest {
         assertTrue(gestion.getParticipaciones().getFirst().getFactorDividendo() > 0);
         assertFalse(conexionAdmin.contieneEntidadDominio());
         assertEquals(1, carrera.getApuestas().size());
+    }
+
+    @Test
+    void adminGestionCarreraRecibeSseConEstadoEstableCuandoApuestaCompletaDividendosValidos() throws Exception {
+        Carrera carrera = abrirPrimeraCarreraActual();
+        ModalidadApuesta simple = fachada.getModalidades().stream()
+                .filter(modalidad -> modalidad.getNombre().equalsIgnoreCase("Simple"))
+                .findFirst()
+                .orElseThrow();
+        Jugador jugadorPrevio = fachada.loginJugador("j2", "j2");
+        fachada.crearApuesta("A-PREV-ESTABLE", jugadorPrevio, carrera, simple,
+                List.of(carrera.getParticipaciones().get(1)), BigDecimal.valueOf(100));
+        MockHttpSession adminSession = new MockHttpSession();
+        MockHttpSession jugadorSession = new MockHttpSession();
+        ConexionCaptura conexionAdmin = new ConexionCaptura();
+
+        loginAdmin(adminSession);
+        sesionManagerWeb.obtenerSesionUsuario(adminSession).setConexionNavegador(conexionAdmin);
+        mockMvc.perform(get("/admin/tablero").session(adminSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true));
+        seleccionarCarrera(adminSession, 1);
+        mockMvc.perform(get("/admin/carrera").session(adminSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true));
+
+        loginJugador(jugadorSession);
+        mockMvc.perform(get("/jugador/tablero").session(jugadorSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ok").value(true));
+        iniciarApuesta(jugadorSession);
+        confirmarApuesta(jugadorSession);
+
+        esperarMensaje(conexionAdmin, MensajeSSE.ACTUALIZAR_GESTION_CARRERA);
+        GestionCarreraDTO gestion = (GestionCarreraDTO) conexionAdmin
+                .datosDe(MensajeSSE.ACTUALIZAR_GESTION_CARRERA);
+        assertEquals("Estable", gestion.getEstado());
+        assertEquals(200, gestion.getTotalApostado(), 0.001);
+        assertTrue(gestion.getParticipaciones().stream()
+                .allMatch(participacion -> participacion.getCantidadApuestas() == 1));
     }
 
     @Test
@@ -417,6 +458,14 @@ class SseControllerTest {
                 .andExpect(jsonPath("$.ok").value(true));
     }
 
+    private void esperarMensaje(ConexionCaptura conexion, String comando) throws InterruptedException {
+        long limite = System.currentTimeMillis() + 1000;
+        while (!conexion.tieneMensaje(comando) && System.currentTimeMillis() < limite) {
+            Thread.sleep(20);
+        }
+        assertTrue(conexion.tieneMensaje(comando));
+    }
+
     private String login(String nombreUsuario, String contrasenia) {
         return """
                 {"nombreUsuario":"%s","contrasenia":"%s"}
@@ -425,7 +474,7 @@ class SseControllerTest {
 
     private static class ConexionCaptura extends ConexionNavegador {
 
-        private final List<MensajeSSE> mensajes = new ArrayList<>();
+        private final List<MensajeSSE> mensajes = Collections.synchronizedList(new ArrayList<>());
 
         @Override
         public void enviar(MensajeSSE mensaje) {
@@ -433,25 +482,33 @@ class SseControllerTest {
         }
 
         private boolean tieneMensaje(String comando) {
-            return mensajes.stream().anyMatch(mensaje -> mensaje.getComando().equals(comando));
+            synchronized (mensajes) {
+                return mensajes.stream().anyMatch(mensaje -> mensaje.getComando().equals(comando));
+            }
         }
 
         private Object datosDe(String comando) {
-            return mensajes.stream()
-                    .filter(mensaje -> mensaje.getComando().equals(comando))
-                    .reduce((anterior, actual) -> actual)
-                    .map(MensajeSSE::getDatos)
-                    .orElse(null);
+            synchronized (mensajes) {
+                return mensajes.stream()
+                        .filter(mensaje -> mensaje.getComando().equals(comando))
+                        .reduce((anterior, actual) -> actual)
+                        .map(MensajeSSE::getDatos)
+                        .orElse(null);
+            }
         }
 
         private void limpiar() {
-            mensajes.clear();
+            synchronized (mensajes) {
+                mensajes.clear();
+            }
         }
 
         private boolean contieneEntidadDominio() {
-            return mensajes.stream()
-                    .map(MensajeSSE::getDatos)
-                    .anyMatch(this::esEntidadDominio);
+            synchronized (mensajes) {
+                return mensajes.stream()
+                        .map(MensajeSSE::getDatos)
+                        .anyMatch(this::esEntidadDominio);
+            }
         }
 
         private boolean esEntidadDominio(Object objeto) {

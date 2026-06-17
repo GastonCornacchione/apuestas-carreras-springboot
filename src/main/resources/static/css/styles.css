@@ -306,6 +306,31 @@ h2 {
     text-decoration: none;
 }
 
+.header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.admin-session {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+.admin-session span {
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.admin-session strong {
+    color: var(--ink);
+    font-size: 14px;
+}
+
 .page {
     width: min(100%, 1220px);
     margin: 0 auto;
@@ -943,6 +968,7 @@ tbody tr:hover {
     }
 
     .toolbar,
+    .header-actions,
     .button-row,
     .home-actions {
         flex-direction: column;
@@ -965,6 +991,10 @@ tbody tr:hover {
     }
 
     .player-name {
+        justify-items: start;
+    }
+
+    .admin-session {
         justify-items: start;
     }
 

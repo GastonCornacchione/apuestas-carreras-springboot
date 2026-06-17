@@ -5,6 +5,7 @@ import java.util.List;
 
 public class TableroAdministradorDTO {
 
+    private final String nombreAdministrador;
     private final LocalDate fechaJornada;
     private final double totalApostado;
     private final double totalPagado;
@@ -20,6 +21,15 @@ public class TableroAdministradorDTO {
             double totalComisiones, double balance, int cantidadCarreras, int cantidadCarrerasFinalizadas,
             int cantidadCarrerasFaltantes, List<CarreraFinalizadaDTO> carrerasFinalizadas,
             List<CarreraProximaDTO> carrerasProximas) {
+        this(null, fechaJornada, totalApostado, totalPagado, totalComisiones, balance, cantidadCarreras,
+                cantidadCarrerasFinalizadas, cantidadCarrerasFaltantes, carrerasFinalizadas, carrerasProximas);
+    }
+
+    private TableroAdministradorDTO(String nombreAdministrador, LocalDate fechaJornada, double totalApostado,
+            double totalPagado, double totalComisiones, double balance, int cantidadCarreras,
+            int cantidadCarrerasFinalizadas, int cantidadCarrerasFaltantes,
+            List<CarreraFinalizadaDTO> carrerasFinalizadas, List<CarreraProximaDTO> carrerasProximas) {
+        this.nombreAdministrador = nombreAdministrador;
         this.fechaJornada = fechaJornada;
         this.totalApostado = totalApostado;
         this.totalPagado = totalPagado;
@@ -30,6 +40,16 @@ public class TableroAdministradorDTO {
         this.cantidadCarrerasFaltantes = cantidadCarrerasFaltantes;
         this.carrerasFinalizadas = List.copyOf(carrerasFinalizadas);
         this.carrerasProximas = List.copyOf(carrerasProximas);
+    }
+
+    public TableroAdministradorDTO conNombreAdministrador(String nombreAdministrador) {
+        return new TableroAdministradorDTO(nombreAdministrador, fechaJornada, totalApostado, totalPagado,
+                totalComisiones, balance, cantidadCarreras, cantidadCarrerasFinalizadas, cantidadCarrerasFaltantes,
+                carrerasFinalizadas, carrerasProximas);
+    }
+
+    public String getNombreAdministrador() {
+        return nombreAdministrador;
     }
 
     public LocalDate getFechaJornada() {

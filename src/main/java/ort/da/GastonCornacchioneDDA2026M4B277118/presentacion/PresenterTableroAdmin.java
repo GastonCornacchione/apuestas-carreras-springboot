@@ -6,6 +6,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
 
@@ -19,11 +20,11 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
 
     public void cargarTablero() {
         try {
-            requerirAdministradorActual();
+            Administrador administrador = requerirAdministradorActual();
             Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             sesion.setJornadaSeleccionada(jornada);
             observarJornada(jornada);
-            vista.mostrar(fachada.obtenerTableroAdministrador(jornada));
+            vista.mostrar(tableroConAdministrador(jornada, administrador));
         } catch (Exception e) {
             mostrarError(e);
         }
@@ -125,9 +126,9 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
     @Override
     public void actualizar(Object evento) {
         try {
-            requerirAdministradorActual();
+            Administrador administrador = requerirAdministradorActual();
             Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
-            TableroAdministradorDTO tablero = fachada.obtenerTableroAdministrador(jornada);
+            TableroAdministradorDTO tablero = tableroConAdministrador(jornada, administrador);
             vista.mostrar(tablero);
             enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_ADMIN, tablero);
         } catch (Exception e) {
@@ -152,5 +153,10 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
         }
         jornadaObservada = jornada;
         jornadaObservada.agregarObservador(this);
+    }
+
+    private TableroAdministradorDTO tableroConAdministrador(Jornada jornada, Administrador administrador) {
+        return fachada.obtenerTableroAdministrador(jornada)
+                .conNombreAdministrador(administrador.getNombreCompleto());
     }
 }

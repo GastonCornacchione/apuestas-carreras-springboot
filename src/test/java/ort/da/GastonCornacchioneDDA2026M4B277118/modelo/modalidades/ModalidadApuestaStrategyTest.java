@@ -87,6 +87,22 @@ class ModalidadApuestaStrategyTest {
     }
 
     @Test
+    void modalidadesCoincidenConEjemploOficialConDividendoFinalUnoComaCinco() {
+        Apuesta simple = crearApuesta(crearEscenario(new ModalidadSimple(), 1.5), new ModalidadSimple(), 10000);
+        Escenario escenarioTriple = crearEscenario(new ModalidadTriple(), 1.5);
+        crearApuesta(escenarioTriple, new ModalidadSimple(), 110000);
+        Apuesta triple = crearApuesta(escenarioTriple, new ModalidadTriple(), 10000);
+        Apuesta superApuesta = crearApuesta(crearEscenario(new ModalidadSuper(), 1.5), new ModalidadSuper(), 10000);
+
+        assertEquals(10000, simple.calcularCosto(), DELTA);
+        assertEquals(15000, simple.calcularPago(), DELTA);
+        assertEquals(15000, triple.calcularCosto(), DELTA);
+        assertEquals(45000, triple.calcularPago(), DELTA);
+        assertEquals(20000, superApuesta.calcularCosto(), DELTA);
+        assertEquals(60000, superApuesta.calcularPago(), DELTA);
+    }
+
+    @Test
     void apuestaConListaDebeTenerExactamenteUnaParticipacion() {
         Escenario escenario = crearEscenario(new ModalidadSimple(), 2);
 

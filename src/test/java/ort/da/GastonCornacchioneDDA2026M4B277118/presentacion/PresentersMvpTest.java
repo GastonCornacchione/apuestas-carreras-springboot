@@ -3,6 +3,7 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -71,13 +72,34 @@ class PresentersMvpTest {
         Fachada fachada = new Fachada();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
-        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
+        Administrador administrador = fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok");
+        sesion.iniciar(administrador);
         fachada.crearJornada("J1", "Jornada", LocalDate.now());
 
         new PresenterTableroAdmin(fachada, vista, sesion).cargarTablero();
 
         assertInstanceOf(TableroAdministradorDTO.class, vista.ultimoDato);
+        assertEquals(administrador.getNombreCompleto(),
+                ((TableroAdministradorDTO) vista.ultimoDato).getNombreAdministrador());
         assertTrue(sesion.getJornadaSeleccionada().isPresent());
+    }
+
+    @Test
+    void presenterTableroAdminAvanzarYRetrocederConUnaSolaJornadaNoRompe() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
+        Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
+        PresenterTableroAdmin presenter = new PresenterTableroAdmin(fachada, vista, sesion);
+
+        presenter.cargarTablero();
+        presenter.avanzarJornada();
+        presenter.retrocederJornada();
+
+        assertNull(vista.ultimoError);
+        assertSame(jornada, sesion.requerirJornadaSeleccionada());
+        assertInstanceOf(TableroAdministradorDTO.class, vista.ultimoDato);
     }
 
     @Test
@@ -103,6 +125,48 @@ class PresentersMvpTest {
         presenter.finalizarCarrera(1);
         assertTrue(escenario.carrera().estaFinalizada());
         assertInstanceOf(GestionCarreraDTO.class, vista.ultimoDato);
+    }
+
+    @Test
+    void presenterGestionCarreraFinalizarSinGanadorDaMensajeDeLetra() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        Escenario escenario = crearEscenario(fachada);
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
+        sesion.setCarreraSeleccionada(escenario.carrera());
+
+        new PresenterGestionCarrera(fachada, vista, sesion).finalizarCarrera(null);
+
+        assertEquals("Debe indicar el caballo ganador de la carrera", vista.ultimoError);
+    }
+
+    @Test
+    void presenterGestionCarreraFinalizarConCeroDaMensajeDeLetra() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        Escenario escenario = crearEscenario(fachada);
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
+        sesion.setCarreraSeleccionada(escenario.carrera());
+
+        new PresenterGestionCarrera(fachada, vista, sesion).finalizarCarrera(0);
+
+        assertEquals("Debe indicar el caballo ganador de la carrera", vista.ultimoError);
+    }
+
+    @Test
+    void presenterGestionCarreraFinalizarCarreraNoCerradaMantieneMensajeDeEstado() {
+        Fachada fachada = new Fachada();
+        SesionUsuario sesion = new SesionUsuario();
+        VistaPrueba vista = new VistaPrueba();
+        Escenario escenario = crearEscenario(fachada);
+        sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
+        sesion.setCarreraSeleccionada(escenario.carrera());
+
+        new PresenterGestionCarrera(fachada, vista, sesion).finalizarCarrera(1);
+
+        assertEquals("No se puede finalizar esta carrera", vista.ultimoError);
     }
 
     @Test

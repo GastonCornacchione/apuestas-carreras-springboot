@@ -23,11 +23,33 @@ class FrontendDividendosRenderingTest {
     }
 
     @Test
-    void adminGestionCarreraMuestraFactorYValidezPorSeparado() throws IOException {
+    void adminGestionCarreraMuestraFactorSinColumnaDeValidez() throws IOException {
         String js = leerScript("src/main/resources/static/js/admin-gestion-carrera.js");
 
         assertTrue(js.contains("formatearDividendo(participacion.factorDividendo)"));
-        assertTrue(js.contains("participacion.dividendoValido ?"));
+        assertFalse(js.contains("participacion.dividendoValido ?"));
+    }
+
+    @Test
+    void adminGestionCarreraActualizaEstadoAlProcesarSse() throws IOException {
+        String js = leerScript("src/main/resources/static/js/admin-gestion-carrera.js");
+
+        assertTrue(js.contains("mensaje.comando === \"ACTUALIZAR_GESTION_CARRERA\""));
+        assertTrue(js.contains("renderGestionCarrera(mensaje.datos)"));
+        assertTrue(js.contains("estado.textContent = carrera.estado || \"-\""));
+        assertTrue(js.contains("estado.className = `status-badge ${claseEstado(carrera.estado)}`"));
+    }
+
+    @Test
+    void adminTableroMuestraAdministradorConEstiloClaroEnHeader() throws IOException {
+        String html = leerScript("src/main/resources/static/admin-tablero.html");
+        String css = leerScript("src/main/resources/static/css/styles.css");
+
+        assertTrue(html.contains("class=\"admin-session\""));
+        assertTrue(html.contains("id=\"nombre-administrador\""));
+        assertFalse(html.contains("class=\"player-name\""));
+        assertTrue(css.contains(".admin-session"));
+        assertFalse(css.contains(".admin-session {\n    display: grid;\n    justify-items: end;\n    gap: 4px;\n    border: 1px solid #263443"));
     }
 
     @Test
