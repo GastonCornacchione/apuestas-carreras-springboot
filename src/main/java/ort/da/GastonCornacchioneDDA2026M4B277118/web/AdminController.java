@@ -1,8 +1,6 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.web;
 
 import jakarta.servlet.http.HttpSession;
-import java.util.List;
-import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
-import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.Command;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterLoginAdmin;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterGestionCarrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterTableroAdmin;
@@ -23,7 +20,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.web.dto.SeleccionCarreraRequest
 
 @RestController
 @RequestMapping("/admin")
-public class AdminController {
+public class AdminController extends ControladorRest {
 
     private final Fachada fachada;
     private final SesionManagerWeb sesionManagerWeb;
@@ -73,9 +70,9 @@ public class AdminController {
         VistaRest vista = new VistaRest();
         PresenterTableroAdmin presenter = presenterTableroAdmin(vista, session);
         presenter.seleccionarCarrera(request.getIdCarrera());
-        return responder(vista.getRespuesta(), List.of(
-                new Command("guardar_carrera_admin", request.getIdCarrera()),
-                new Command("navegar", "admin-gestion-carrera.html")),
+        return responder(vista.getRespuesta(), comandos(
+                comando("guardar_carrera_admin", request.getIdCarrera()),
+                comando("navegar", "admin-gestion-carrera.html")),
                 "tablero-error");
     }
 
@@ -117,9 +114,9 @@ public class AdminController {
         PresenterTableroAdmin presenter = presenterTableroAdmin(vista, session);
         presenter.logout();
         sesionManagerWeb.cerrarSesionUsuario(session);
-        return responder(vista.getRespuesta(), List.of(
-                new Command("limpiar_carrera_admin", null),
-                new Command("navegar", "admin-login.html")),
+        return responder(vista.getRespuesta(), comandos(
+                comando("limpiar_carrera_admin", null),
+                comando("navegar", "admin-login.html")),
                 "tablero-error");
     }
 
@@ -135,31 +132,4 @@ public class AdminController {
                 new PresenterGestionCarrera(fachada, vista, sesion));
     }
 
-    private RespuestaRest responder(RespuestaRest respuesta, String comandoOk, String elementoError) {
-        if (respuesta.isOk()) {
-            return respuesta.conComandos(List.of(new Command(comandoOk, respuesta.getDatos())));
-        }
-        return error(respuesta, elementoError);
-    }
-
-    private RespuestaRest responder(RespuestaRest respuesta, List<Command> comandosOk, String elementoError) {
-        if (respuesta.isOk()) {
-            return respuesta.conComandos(comandosOk);
-        }
-        return error(respuesta, elementoError);
-    }
-
-    private RespuestaRest navegarSiOk(RespuestaRest respuesta, String destino, String elementoError) {
-        return responder(respuesta, List.of(new Command("navegar", destino)), elementoError);
-    }
-
-    private RespuestaRest error(RespuestaRest respuesta, String elementoError) {
-        return respuesta.conComandos(List.of(new Command("mostrar_error", Map.of(
-                "elementId", elementoError,
-                "mensaje", mensajeError(respuesta)))));
-    }
-
-    private String mensajeError(RespuestaRest respuesta) {
-        return respuesta.getMensaje() != null ? respuesta.getMensaje() : "Ocurrio un error";
-    }
 }

@@ -1,8 +1,6 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.web;
 
 import jakarta.servlet.http.HttpSession;
-import java.util.List;
-import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -10,7 +8,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
-import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.Command;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterConfirmarApuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterLoginJugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.PresenterTableroJugador;
@@ -23,7 +20,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.web.dto.JugadorLoginRequest;
 
 @RestController
 @RequestMapping("/jugador")
-public class JugadorController {
+public class JugadorController extends ControladorRest {
 
     private final Fachada fachada;
     private final SesionManagerWeb sesionManagerWeb;
@@ -104,27 +101,4 @@ public class JugadorController {
                 new PresenterConfirmarApuesta(fachada, vista, sesion));
     }
 
-    private RespuestaRest responder(RespuestaRest respuesta, String comandoOk, String elementoError) {
-        if (respuesta.isOk()) {
-            return respuesta.conComandos(List.of(new Command(comandoOk, respuesta.getDatos())));
-        }
-        return error(respuesta, elementoError);
-    }
-
-    private RespuestaRest navegarSiOk(RespuestaRest respuesta, String destino, String elementoError) {
-        if (respuesta.isOk()) {
-            return respuesta.conComandos(List.of(new Command("navegar", destino)));
-        }
-        return error(respuesta, elementoError);
-    }
-
-    private RespuestaRest error(RespuestaRest respuesta, String elementoError) {
-        return respuesta.conComandos(List.of(new Command("mostrar_error", Map.of(
-                "elementId", elementoError,
-                "mensaje", mensajeError(respuesta)))));
-    }
-
-    private String mensajeError(RespuestaRest respuesta) {
-        return respuesta.getMensaje() != null ? respuesta.getMensaje() : "Ocurrio un error";
-    }
 }

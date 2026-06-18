@@ -40,18 +40,6 @@ public class CarreraServicio {
         return dividendo;
     }
 
-    public void abrir(Carrera carrera) {
-        abrirCarrera(carrera);
-    }
-
-    public void cerrar(Carrera carrera) {
-        cerrarCarrera(carrera);
-    }
-
-    public void finalizar(Carrera carrera, Participacion ganador) {
-        finalizarCarrera(carrera, ganador);
-    }
-
     public void abrirCarrera(Carrera carrera) {
         carrera.abrir();
     }
