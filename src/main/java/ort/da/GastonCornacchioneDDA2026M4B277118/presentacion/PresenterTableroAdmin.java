@@ -63,41 +63,6 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
         });
     }
 
-    public void cargarCarreraSeleccionada() {
-        ejecutarCasoUso(() -> {
-            requerirAdministradorActual();
-            Carrera carrera = sesion.requerirCarreraSeleccionada();
-            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        });
-    }
-
-    public void abrirCarrera() {
-        ejecutarCasoUso(() -> {
-            requerirAdministradorActual();
-            Carrera carrera = sesion.requerirCarreraSeleccionada();
-            fachada.abrirCarrera(carrera);
-            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        });
-    }
-
-    public void cerrarCarrera() {
-        ejecutarCasoUso(() -> {
-            requerirAdministradorActual();
-            Carrera carrera = sesion.requerirCarreraSeleccionada();
-            fachada.cerrarCarrera(carrera);
-            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        });
-    }
-
-    public void finalizarCarrera(int numeroParticipanteGanador) {
-        ejecutarCasoUso(() -> {
-            requerirAdministradorActual();
-            Carrera carrera = sesion.requerirCarreraSeleccionada();
-            fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
-            vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        });
-    }
-
     public void logout() {
         ejecutarCasoUso(() -> {
             sesion.cerrar();

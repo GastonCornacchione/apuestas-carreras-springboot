@@ -1,8 +1,5 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class Command {
 
     private String id;
@@ -30,13 +27,5 @@ public class Command {
 
     public void setParametro(Object parametro) {
         this.parametro = parametro;
-    }
-
-    public static Commands lista(Command... respuestas) {
-        List<Command> retorno = new ArrayList<>();
-        for (Command respuesta : respuestas) {
-            retorno.add(respuesta);
-        }
-        return new Commands(retorno);
     }
 }
