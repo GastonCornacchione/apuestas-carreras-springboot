@@ -1,31 +1,18 @@
 (function () {
-    let eventSource = null;
+    let conexion = null;
 
     document.addEventListener("DOMContentLoaded", conectar);
 
     function conectar() {
-        if (!window.EventSource) {
+        if (!window.EventSource || !window.SSECommandDispatcher || !window.CommandDispatcher) {
             return;
         }
 
-        eventSource = new EventSource("/sse/conectar", { withCredentials: true });
-
-        eventSource.onmessage = (event) => {
-            if (!event.data) {
-                return;
-            }
-            try {
-                const mensaje = JSON.parse(event.data);
-                if (typeof window.procesarMensajeSSE === "function") {
-                    window.procesarMensajeSSE(mensaje);
-                }
-            } catch {
-            }
-        };
+        conexion = new SSECommandDispatcher("/sse/conectar", CommandDispatcher);
 
         window.addEventListener("beforeunload", () => {
-            if (eventSource) {
-                eventSource.close();
+            if (conexion) {
+                conexion.disconnect();
             }
         });
     }

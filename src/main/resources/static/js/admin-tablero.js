@@ -1,46 +1,38 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const vistaTablero = CommandDispatcher.registerView("TableroAdmin", {
+        mostrar_tablero_admin: (tablero) => {
+            CommandDispatcher.limpiarError("tablero-error");
+            renderTablero(tablero);
+        },
+        ACTUALIZAR_TABLERO_ADMIN: (tablero) => {
+            CommandDispatcher.limpiarError("tablero-error");
+            renderTablero(tablero);
+        },
+        guardar_carrera_admin: (numeroCarrera) => sessionStorage.setItem("adminCarreraSeleccionada", String(numeroCarrera)),
+        limpiar_carrera_admin: () => sessionStorage.removeItem("adminCarreraSeleccionada"),
+        mostrar_error: (parametro) => mostrarErrorTablero(parametro && parametro.mensaje)
+    });
+    CommandDispatcher.startView(vistaTablero);
+
     document.getElementById("jornada-anterior-btn").addEventListener("click", () => cambiarJornada("/admin/jornada/anterior"));
     document.getElementById("jornada-siguiente-btn").addEventListener("click", () => cambiarJornada("/admin/jornada/siguiente"));
     document.getElementById("logout-btn").addEventListener("click", cerrarSesion);
     cargarTablero();
 });
 
-window.procesarMensajeSSE = function (mensaje) {
-    if (mensaje && mensaje.comando === "ACTUALIZAR_TABLERO_ADMIN") {
-        CommandDispatcher.limpiarError("tablero-error");
-        renderTablero(mensaje.datos);
-    }
-};
-
-async function cargarTablero() {
+function cargarTablero() {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("GET", "/admin/tablero");
-    manejarRespuestaTablero(respuesta);
+    CommandDispatcher.submit("/admin/tablero", {}, "GET");
 }
 
-async function cambiarJornada(url) {
+function cambiarJornada(url) {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("POST", url);
-    manejarRespuestaTablero(respuesta);
+    CommandDispatcher.submit(url);
 }
 
-async function cerrarSesion() {
+function cerrarSesion() {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("POST", "/admin/logout");
-    if (respuesta.ok) {
-        sessionStorage.removeItem("adminCarreraSeleccionada");
-        window.location.href = "admin-login.html";
-        return;
-    }
-    mostrarErrorTablero(respuesta.mensaje);
-}
-
-function manejarRespuestaTablero(respuesta) {
-    if (!respuesta.ok) {
-        mostrarErrorTablero(respuesta.mensaje);
-        return;
-    }
-    renderTablero(respuesta.datos);
+    CommandDispatcher.submit("/admin/logout");
 }
 
 function renderTablero(tablero) {
@@ -111,19 +103,11 @@ function renderCarrerasProximas(carreras) {
     });
 }
 
-async function gestionarCarrera(numeroCarrera) {
+function gestionarCarrera(numeroCarrera) {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("POST", "/admin/carrera/seleccionar", {
+    CommandDispatcher.submit("/admin/carrera/seleccionar", {
         idCarrera: numeroCarrera
     });
-
-    if (respuesta.ok) {
-        sessionStorage.setItem("adminCarreraSeleccionada", String(numeroCarrera));
-        window.location.href = "admin-gestion-carrera.html";
-        return;
-    }
-
-    mostrarErrorTablero(respuesta.mensaje);
 }
 
 function fila(valores) {

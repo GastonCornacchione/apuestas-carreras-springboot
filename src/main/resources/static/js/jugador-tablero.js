@@ -4,60 +4,47 @@ let tableroActual = {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
+    const vistaTablero = CommandDispatcher.registerView("TableroJugador", {
+        mostrar_tablero_jugador: (tablero) => {
+            CommandDispatcher.limpiarError("tablero-error");
+            tableroActual = tablero || tableroActual;
+            renderTablero(tableroActual);
+        },
+        ACTUALIZAR_TABLERO_JUGADOR: (tablero) => {
+            CommandDispatcher.limpiarError("tablero-error");
+            tableroActual = tablero || tableroActual;
+            renderTablero(tableroActual);
+        },
+        mostrar_error: (parametro) => mostrarErrorTablero(parametro && parametro.mensaje)
+    });
+    CommandDispatcher.startView(vistaTablero);
+
     document.getElementById("logout-btn").addEventListener("click", cerrarSesion);
     document.getElementById("apuesta-form").addEventListener("submit", iniciarApuesta);
     document.getElementById("carrera-select").addEventListener("change", actualizarCaballosSeleccionables);
     cargarTablero();
 });
 
-window.procesarMensajeSSE = function (mensaje) {
-    if (mensaje && mensaje.comando === "ACTUALIZAR_TABLERO_JUGADOR") {
-        CommandDispatcher.limpiarError("tablero-error");
-        tableroActual = mensaje.datos || tableroActual;
-        renderTablero(tableroActual);
-    }
-};
-
-async function cargarTablero() {
+function cargarTablero() {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("GET", "/jugador/tablero");
-
-    if (!respuesta.ok) {
-        mostrarErrorTablero(respuesta.mensaje);
-        return;
-    }
-
-    tableroActual = respuesta.datos || tableroActual;
-    renderTablero(tableroActual);
+    CommandDispatcher.submit("/jugador/tablero", {}, "GET");
 }
 
-async function cerrarSesion() {
+function cerrarSesion() {
     CommandDispatcher.limpiarError("tablero-error");
-    const respuesta = await CommandDispatcher.command("POST", "/jugador/logout");
-    if (respuesta.ok) {
-        window.location.href = "jugador-login.html";
-        return;
-    }
-    mostrarErrorTablero(respuesta.mensaje);
+    CommandDispatcher.submit("/jugador/logout");
 }
 
-async function iniciarApuesta(event) {
+function iniciarApuesta(event) {
     event.preventDefault();
     CommandDispatcher.limpiarError("tablero-error");
 
-    const respuesta = await CommandDispatcher.command("POST", "/jugador/apuesta/iniciar", {
+    CommandDispatcher.submit("/jugador/apuesta/iniciar", {
         idCarrera: document.getElementById("carrera-select").value,
         numeroParticipante: Number(document.getElementById("caballo-select").value || 0),
         nombreModalidad: document.getElementById("modalidad-select").value,
         monto: Number(document.getElementById("monto").value || 0)
     });
-
-    if (respuesta.ok) {
-        window.location.href = "jugador-confirmar-apuesta.html";
-        return;
-    }
-
-    mostrarErrorTablero(respuesta.mensaje);
 }
 
 function renderTablero(tablero) {

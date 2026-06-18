@@ -2,12 +2,11 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
 import java.util.function.BiConsumer;
 
-import ort.da.GastonCornacchioneDDA2026M4B277118.dto.UsuarioSesionDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 
-public class PresenterLoginAdmin extends Presenter {
+public class PresenterLoginAdmin extends PresenterLogin<Administrador> {
 
     private final BiConsumer<SesionUsuario, Administrador> inicioSesionAdministrador;
 
@@ -21,14 +20,18 @@ public class PresenterLoginAdmin extends Presenter {
         this.inicioSesionAdministrador = inicioSesionAdministrador;
     }
 
-    public void login(String nombreUsuario, String contrasenia) {
-        try {
-            Administrador administrador = fachada.loginAdministrador(nombreUsuario, contrasenia);
-            inicioSesionAdministrador.accept(sesion, administrador);
-            vista.mostrar(new UsuarioSesionDTO(administrador.getNombreUsuario(), administrador.getNombreCompleto(),
-                    "Administrador"));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+    @Override
+    protected Administrador autenticar(String nombreUsuario, String contrasenia) {
+        return fachada.loginAdministrador(nombreUsuario, contrasenia);
+    }
+
+    @Override
+    protected void iniciarSesion(Administrador administrador) {
+        inicioSesionAdministrador.accept(sesion, administrador);
+    }
+
+    @Override
+    protected String rol() {
+        return "Administrador";
     }
 }

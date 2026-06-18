@@ -34,8 +34,9 @@ class FrontendDividendosRenderingTest {
     void adminGestionCarreraActualizaEstadoAlProcesarSse() throws IOException {
         String js = leerScript("src/main/resources/static/js/admin-gestion-carrera.js");
 
-        assertTrue(js.contains("mensaje.comando === \"ACTUALIZAR_GESTION_CARRERA\""));
-        assertTrue(js.contains("renderGestionCarrera(mensaje.datos)"));
+        assertTrue(js.contains("CommandDispatcher.registerView(\"GestionCarreraAdmin\""));
+        assertTrue(js.contains("ACTUALIZAR_GESTION_CARRERA: (carrera)"));
+        assertTrue(js.contains("renderGestionCarrera(carrera)"));
         assertTrue(js.contains("estado.textContent = carrera.estado || \"-\""));
         assertTrue(js.contains("estado.className = `status-badge ${claseEstado(carrera.estado)}`"));
     }
@@ -50,6 +51,21 @@ class FrontendDividendosRenderingTest {
         assertFalse(html.contains("class=\"player-name\""));
         assertTrue(css.contains(".admin-session"));
         assertFalse(css.contains(".admin-session {\n    display: grid;\n    justify-items: end;\n    gap: 4px;\n    border: 1px solid #263443"));
+    }
+
+    @Test
+    void commandDispatcherExponeApiDeVistasYProcesaComandos() throws IOException {
+        String js = leerScript("src/main/resources/static/js/CommandDispatcher.js");
+        String admin = leerScript("src/main/resources/static/js/admin-tablero.js");
+        String sse = leerScript("src/main/resources/static/js/SSECommandDispatcher.js");
+
+        assertTrue(js.contains("registerView"));
+        assertTrue(js.contains("startView"));
+        assertTrue(js.contains("submit"));
+        assertTrue(js.contains("processCommands"));
+        assertTrue(admin.contains("CommandDispatcher.registerView(\"TableroAdmin\""));
+        assertTrue(admin.contains("CommandDispatcher.submit(\"/admin/tablero\", {}, \"GET\")"));
+        assertTrue(sse.contains("this.commandDispatcher.processCommands(JSON.parse(event.data))"));
     }
 
     @Test

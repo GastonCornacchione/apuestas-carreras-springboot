@@ -1,55 +1,42 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const vistaConfirmacion = CommandDispatcher.registerView("ConfirmarApuesta", {
+        mostrar_confirmacion_apuesta: (confirmacion) => {
+            CommandDispatcher.limpiarError("confirmacion-error");
+            renderConfirmacion(confirmacion);
+        },
+        ACTUALIZAR_CONFIRMACION_APUESTA: (confirmacion) => {
+            CommandDispatcher.limpiarError("confirmacion-error");
+            renderConfirmacion(confirmacion);
+        },
+        mostrar_error: (parametro) => {
+            CommandDispatcher.mostrarError("confirmacion-error", parametro && parametro.mensaje);
+            renderConfirmacionVacia();
+        }
+    });
+    CommandDispatcher.startView(vistaConfirmacion);
+
     document.getElementById("confirmar-apuesta-form").addEventListener("submit", confirmarApuesta);
     document.getElementById("descartar-btn").addEventListener("click", descartarApuesta);
     cargarConfirmacion();
 });
 
-window.procesarMensajeSSE = function (mensaje) {
-    if (mensaje && mensaje.comando === "ACTUALIZAR_CONFIRMACION_APUESTA") {
-        CommandDispatcher.limpiarError("confirmacion-error");
-        renderConfirmacion(mensaje.datos);
-    }
-};
-
-async function cargarConfirmacion() {
+function cargarConfirmacion() {
     CommandDispatcher.limpiarError("confirmacion-error");
-    const respuesta = await CommandDispatcher.command("GET", "/jugador/apuesta/confirmacion");
-
-    if (!respuesta.ok) {
-        CommandDispatcher.mostrarError("confirmacion-error", respuesta.mensaje);
-        renderConfirmacionVacia();
-        return;
-    }
-
-    renderConfirmacion(respuesta.datos);
+    CommandDispatcher.submit("/jugador/apuesta/confirmacion", {}, "GET");
 }
 
-async function confirmarApuesta(event) {
+function confirmarApuesta(event) {
     event.preventDefault();
     CommandDispatcher.limpiarError("confirmacion-error");
 
-    const respuesta = await CommandDispatcher.command("POST", "/jugador/apuesta/confirmar", {
+    CommandDispatcher.submit("/jugador/apuesta/confirmar", {
         contrasenia: document.getElementById("contrasenia").value
     });
-
-    if (respuesta.ok) {
-        window.location.href = "jugador-tablero.html";
-        return;
-    }
-
-    CommandDispatcher.mostrarError("confirmacion-error", respuesta.mensaje);
 }
 
-async function descartarApuesta() {
+function descartarApuesta() {
     CommandDispatcher.limpiarError("confirmacion-error");
-    const respuesta = await CommandDispatcher.command("POST", "/jugador/apuesta/descartar");
-
-    if (respuesta.ok) {
-        window.location.href = "jugador-tablero.html";
-        return;
-    }
-
-    CommandDispatcher.mostrarError("confirmacion-error", respuesta.mensaje);
+    CommandDispatcher.submit("/jugador/apuesta/descartar");
 }
 
 function renderConfirmacion(confirmacion) {

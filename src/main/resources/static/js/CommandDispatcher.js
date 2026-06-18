@@ -1,4 +1,101 @@
 (function () {
+    const vistas = new Map();
+    let vistaActual = null;
+
+    class ViewConfig {
+        constructor(nombre, acciones) {
+            this.nombre = nombre;
+            this.acciones = acciones || {};
+        }
+    }
+
+    function registerView(nombre, acciones) {
+        const vista = new ViewConfig(nombre, acciones);
+        vistas.set(nombre, vista);
+        return vista;
+    }
+
+    function startView(viewConfig) {
+        vistaActual = viewConfig;
+        return vistaActual;
+    }
+
+    function finishView(viewConfig) {
+        if (vistaActual === viewConfig) {
+            vistaActual = null;
+        }
+    }
+
+    async function submit(url, body = {}, method = "POST") {
+        const respuesta = await command(method, url, method.toUpperCase() === "GET" ? null : body);
+        processCommands(respuesta);
+        return respuesta;
+    }
+
+    function processCommands(respuesta) {
+        obtenerCommands(respuesta).forEach(ejecutarCommand);
+    }
+
+    function obtenerCommands(respuesta) {
+        if (!respuesta) {
+            return [];
+        }
+        if (Array.isArray(respuesta.commands)) {
+            return respuesta.commands;
+        }
+        if (respuesta.comando) {
+            return [{
+                id: respuesta.comando,
+                parametro: respuesta.datos
+            }];
+        }
+        if (typeof respuesta.ok === "boolean" && !respuesta.ok) {
+            return [{
+                id: "mostrar_error",
+                parametro: {
+                    mensaje: respuesta.mensaje
+                }
+            }];
+        }
+        return [];
+    }
+
+    function ejecutarCommand(commandConfig) {
+        if (!commandConfig || !commandConfig.id) {
+            return;
+        }
+        const parametro = commandConfig.parametro;
+        const accionVista = vistaActual && vistaActual.acciones
+            ? vistaActual.acciones[commandConfig.id]
+            : null;
+
+        if (typeof accionVista === "function") {
+            accionVista(parametro);
+            return;
+        }
+
+        const accionGlobal = accionesGlobales[commandConfig.id];
+        if (typeof accionGlobal === "function") {
+            accionGlobal(parametro);
+        }
+    }
+
+    const accionesGlobales = {
+        navegar(destino) {
+            if (destino) {
+                window.location.href = destino;
+            }
+        },
+        mostrar_error(parametro) {
+            if (parametro && parametro.elementId) {
+                mostrarError(parametro.elementId, parametro.mensaje);
+            }
+        },
+        limpiar_error(elementId) {
+            limpiarError(elementId);
+        }
+    };
+
     async function command(method, url, body) {
         const options = {
             method,
@@ -174,6 +271,11 @@
     }
 
     window.CommandDispatcher = {
+        registerView,
+        startView,
+        finishView,
+        submit,
+        processCommands,
         command,
         mostrarError,
         limpiarError,

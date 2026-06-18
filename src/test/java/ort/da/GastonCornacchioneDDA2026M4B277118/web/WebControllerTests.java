@@ -74,7 +74,9 @@ class WebControllerTests {
                 .andExpect(jsonPath("$.datos.nombreUsuario").value("admin"))
                 .andExpect(jsonPath("$.datos.nombreCompleto").value("Admin Uno"))
                 .andExpect(jsonPath("$.datos.rol").value("Administrador"))
-                .andExpect(jsonPath("$.datos.observadores").doesNotExist());
+                .andExpect(jsonPath("$.datos.observadores").doesNotExist())
+                .andExpect(jsonPath("$.commands[0].id").value("navegar"))
+                .andExpect(jsonPath("$.commands[0].parametro").value("admin-tablero.html"));
     }
 
     @Test
@@ -86,7 +88,9 @@ class WebControllerTests {
                 .content(payload))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(false))
-                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"));
+                .andExpect(jsonPath("$.mensaje").value("Acceso denegado"))
+                .andExpect(jsonPath("$.commands[0].id").value("mostrar_error"))
+                .andExpect(jsonPath("$.commands[0].parametro.elementId").value("login-error"));
     }
 
     @Test
@@ -102,7 +106,9 @@ class WebControllerTests {
                 .andExpect(jsonPath("$.datos.nombreCompleto").value("Jugador Uno"))
                 .andExpect(jsonPath("$.datos.rol").value("Jugador"))
                 .andExpect(jsonPath("$.datos.observadores").doesNotExist())
-                .andExpect(jsonPath("$.datos.apuestas").doesNotExist());
+                .andExpect(jsonPath("$.datos.apuestas").doesNotExist())
+                .andExpect(jsonPath("$.commands[0].id").value("navegar"))
+                .andExpect(jsonPath("$.commands[0].parametro").value("jugador-tablero.html"));
     }
 
     @Test

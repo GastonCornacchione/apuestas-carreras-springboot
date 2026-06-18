@@ -1,4 +1,19 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const vistaGestion = CommandDispatcher.registerView("GestionCarreraAdmin", {
+        mostrar_gestion_carrera: (carrera) => {
+            CommandDispatcher.limpiarError("gestion-error");
+            renderGestionCarrera(carrera);
+        },
+        ACTUALIZAR_GESTION_CARRERA: (carrera) => {
+            CommandDispatcher.limpiarError("gestion-error");
+            renderGestionCarrera(carrera);
+        },
+        mostrar_error: (parametro) => {
+            mostrarErrorGestion(parametro && parametro.mensaje);
+        }
+    });
+    CommandDispatcher.startView(vistaGestion);
+
     document.getElementById("abrir-carrera-btn").addEventListener("click", () => ejecutarAccion("/admin/carrera/abrir"));
     document.getElementById("cerrar-carrera-btn").addEventListener("click", () => ejecutarAccion("/admin/carrera/cerrar"));
     document.getElementById("finalizar-carrera-btn").addEventListener("click", finalizarCarrera);
@@ -8,51 +23,22 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarGestionCarrera();
 });
 
-window.procesarMensajeSSE = function (mensaje) {
-    if (mensaje && mensaje.comando === "ACTUALIZAR_GESTION_CARRERA") {
-        CommandDispatcher.limpiarError("gestion-error");
-        renderGestionCarrera(mensaje.datos);
-    }
-};
-
-async function cargarGestionCarrera() {
+function cargarGestionCarrera() {
     CommandDispatcher.limpiarError("gestion-error");
-    const respuesta = await CommandDispatcher.command("GET", "/admin/carrera");
-
-    if (!respuesta.ok) {
-        mostrarErrorGestion(respuesta.mensaje);
-        renderGestionVacia();
-        return;
-    }
-
-    renderGestionCarrera(respuesta.datos);
+    CommandDispatcher.submit("/admin/carrera", {}, "GET");
 }
 
-async function ejecutarAccion(url) {
+function ejecutarAccion(url) {
     CommandDispatcher.limpiarError("gestion-error");
-    const respuesta = await CommandDispatcher.command("POST", url);
-
-    if (!respuesta.ok) {
-        mostrarErrorGestion(respuesta.mensaje);
-        return;
-    }
-
-    await cargarGestionCarrera();
+    CommandDispatcher.submit(url);
 }
 
-async function finalizarCarrera() {
+function finalizarCarrera() {
     CommandDispatcher.limpiarError("gestion-error");
     const ganador = document.getElementById("caballo-ganador").value;
-    const respuesta = await CommandDispatcher.command("POST", "/admin/carrera/finalizar", {
+    CommandDispatcher.submit("/admin/carrera/finalizar", {
         numeroParticipanteGanador: ganador ? Number(ganador) : null
     });
-
-    if (!respuesta.ok) {
-        mostrarErrorGestion(respuesta.mensaje);
-        return;
-    }
-
-    await cargarGestionCarrera();
 }
 
 function renderGestionCarrera(carrera) {
