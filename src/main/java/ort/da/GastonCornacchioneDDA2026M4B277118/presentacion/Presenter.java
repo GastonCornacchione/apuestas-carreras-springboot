@@ -23,6 +23,14 @@ public abstract class Presenter {
         vista.mostrarError(e.getMessage());
     }
 
+    protected void ejecutarCasoUso(Runnable accion) {
+        try {
+            accion.run();
+        } catch (Exception e) {
+            mostrarError(e);
+        }
+    }
+
     protected Usuario getUsuarioActual() {
         return sesion.requerirUsuarioActual();
     }

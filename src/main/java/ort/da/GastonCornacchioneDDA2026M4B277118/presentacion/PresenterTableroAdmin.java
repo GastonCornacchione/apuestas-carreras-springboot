@@ -19,19 +19,17 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
     }
 
     public void cargarTablero() {
-        try {
+        ejecutarCasoUso(() -> {
             Administrador administrador = requerirAdministradorActual();
             Jornada jornada = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             sesion.setJornadaSeleccionada(jornada);
             observarJornada(jornada);
             vista.mostrar(tableroConAdministrador(jornada, administrador));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void avanzarJornada() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             Jornada siguiente = fachada.obtenerJornadaSiguiente(actual);
@@ -39,13 +37,11 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
                 sesion.setJornadaSeleccionada(siguiente);
             }
             cargarTablero();
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void retrocederJornada() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Jornada actual = sesion.getJornadaSeleccionada().orElseGet(fachada::obtenerJornadaActual);
             Jornada anterior = fachada.obtenerJornadaAnterior(actual);
@@ -53,74 +49,60 @@ public class PresenterTableroAdmin extends Presenter implements Observador, Susc
                 sesion.setJornadaSeleccionada(anterior);
             }
             cargarTablero();
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void seleccionarCarrera(int idCarrera) {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Jornada jornada = sesion.requerirJornadaSeleccionada();
             observarJornada(jornada);
             Carrera carrera = fachada.buscarCarreraPorNumero(jornada, idCarrera);
             sesion.setCarreraSeleccionada(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void cargarCarreraSeleccionada() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void abrirCarrera() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.abrirCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void cerrarCarrera() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.cerrarCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void finalizarCarrera(int numeroParticipanteGanador) {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void logout() {
-        try {
+        ejecutarCasoUso(() -> {
             sesion.cerrar();
             vista.mostrar(null);
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     @Override

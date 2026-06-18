@@ -23,18 +23,16 @@ public class PresenterTableroJugador extends Presenter implements Observador, Su
     }
 
     public void cargarTablero() {
-        try {
+        ejecutarCasoUso(() -> {
             Jugador jugador = requerirJugador();
             observarJugador(jugador);
             observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
             vista.mostrar(fachada.obtenerTableroJugador(jugador));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void iniciarApuesta(String idCarrera, int numeroParticipante, String nombreModalidad, double monto) {
-        try {
+        ejecutarCasoUso(() -> {
             Jugador jugador = requerirJugador();
             observarJugador(jugador);
             observarCarreras(fachada.obtenerCarrerasNoFinalizadas());
@@ -44,9 +42,7 @@ public class PresenterTableroJugador extends Presenter implements Observador, Su
             sesion.setCarreraSeleccionada(carrera);
             sesion.setApuestaEnCurso(apuestaEnCurso);
             vista.mostrar(fachada.construirConfirmacionApuesta(apuestaEnCurso));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void cerrarSesion() {

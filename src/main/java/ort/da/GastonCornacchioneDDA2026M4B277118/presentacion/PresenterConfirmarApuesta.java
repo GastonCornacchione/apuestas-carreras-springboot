@@ -20,38 +20,32 @@ public class PresenterConfirmarApuesta extends Presenter implements Observador, 
     }
 
     public void cargarConfirmacion() {
-        try {
+        ejecutarCasoUso(() -> {
             Apuesta apuestaEnCurso = sesion.requerirApuestaEnCurso();
             observar(apuestaEnCurso);
             vista.mostrar(fachada.construirConfirmacionApuesta(apuestaEnCurso));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void confirmar(String contrasenia) {
-        try {
+        ejecutarCasoUso(() -> {
             Apuesta apuestaEnCurso = sesion.requerirApuestaEnCurso();
             fachada.confirmarApuesta(apuestaEnCurso.getJugador(), apuestaEnCurso, contrasenia);
             sesion.limpiarApuestaEnCurso();
             cerrar();
             sesion.cerrarSuscripcionObservador(SesionUsuario.PRESENTER_CONFIRMAR_APUESTA);
             vista.mostrar(null);
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void descartar() {
-        try {
+        ejecutarCasoUso(() -> {
             fachada.cancelarApuesta(sesion.requerirApuestaEnCurso());
             sesion.limpiarApuestaEnCurso();
             cerrar();
             sesion.cerrarSuscripcionObservador(SesionUsuario.PRESENTER_CONFIRMAR_APUESTA);
             vista.mostrar(null);
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     @Override

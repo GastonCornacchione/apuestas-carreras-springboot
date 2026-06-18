@@ -22,51 +22,43 @@ public class PresenterGestionCarrera extends Presenter implements Observador, Su
     }
 
     public void cargarCarrera() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             vista.mostrar(fachada.obtenerGestionCarrera(carrera));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void abrirCarrera() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             fachada.abrirCarrera(carrera);
             cargarCarrera();
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void cerrarCarrera() {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             fachada.cerrarCarrera(carrera);
             cargarCarrera();
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     public void finalizarCarrera(Integer numeroParticipanteGanador) {
-        try {
+        ejecutarCasoUso(() -> {
             requerirAdministradorActual();
             validarGanadorIndicado(numeroParticipanteGanador);
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
             cargarCarrera();
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     private void validarGanadorIndicado(Integer numeroParticipanteGanador) {

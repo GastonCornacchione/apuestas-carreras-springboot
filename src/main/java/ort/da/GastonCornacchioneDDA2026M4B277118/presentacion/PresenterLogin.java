@@ -12,13 +12,11 @@ public abstract class PresenterLogin<T extends Usuario> extends Presenter {
     }
 
     public final void login(String nombreUsuario, String contrasenia) {
-        try {
+        ejecutarCasoUso(() -> {
             T usuario = autenticar(nombreUsuario, contrasenia);
             iniciarSesion(usuario);
             vista.mostrar(new UsuarioSesionDTO(usuario.getNombreUsuario(), usuario.getNombreCompleto(), rol()));
-        } catch (Exception e) {
-            mostrarError(e);
-        }
+        });
     }
 
     protected abstract T autenticar(String nombreUsuario, String contrasenia);
