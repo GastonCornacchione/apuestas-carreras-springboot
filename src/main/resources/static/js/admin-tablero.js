@@ -37,7 +37,7 @@ function cerrarSesion() {
 
 function renderTablero(tablero) {
     document.getElementById("nombre-administrador").textContent = tablero.nombreAdministrador || "-";
-    document.getElementById("fecha-jornada").textContent = CommandDispatcher.formatearFecha(tablero.fechaJornada || tablero.fecha);
+    document.getElementById("fecha-jornada").textContent = CommandDispatcher.formatearFecha(tablero.fechaJornada);
     document.getElementById("total-apostado").textContent = CommandDispatcher.formatearMoneda(tablero.totalApostado);
     document.getElementById("total-pagado").textContent = CommandDispatcher.formatearMoneda(tablero.totalPagado);
     document.getElementById("total-comisiones").textContent = CommandDispatcher.formatearMoneda(tablero.totalComisiones);
@@ -67,7 +67,7 @@ function renderCarrerasFinalizadas(carreras) {
             carrera.cantidadCaballos,
             CommandDispatcher.formatearMoneda(carrera.totalApostado),
             CommandDispatcher.formatearMoneda(carrera.totalPagado),
-            carrera.nombreCaballoGanador || carrera.ganador || "-",
+            carrera.nombreCaballoGanador || "-",
             formatearDividendo(carrera.dividendoFinalGanador)
         ]));
     });

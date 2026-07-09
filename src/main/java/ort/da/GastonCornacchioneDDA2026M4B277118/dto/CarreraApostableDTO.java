@@ -10,7 +10,7 @@ public class CarreraApostableDTO {
 
     private final LocalDate fechaJornada;
     private final int numero;
-    private final String id;
+    private final String idCarrera;
     private final String nombre;
     private final LocalDateTime fechaHora;
     private final String estado;
@@ -24,10 +24,10 @@ public class CarreraApostableDTO {
     public CarreraApostableDTO(LocalDate fechaJornada, int numero, Carrera carrera) {
         this.fechaJornada = fechaJornada;
         this.numero = numero;
-        this.id = carrera.getId();
+        this.idCarrera = carrera.getId();
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
-        this.estado = carrera.getEstado().getNombre();
+        this.estado = carrera.getNombreEstado();
         this.totalApostado = carrera.calcularTotalApostado();
         this.participaciones = carrera.getParticipaciones().stream()
                 .map(ParticipacionDTO::new)
@@ -38,20 +38,12 @@ public class CarreraApostableDTO {
         return fechaJornada;
     }
 
-    public LocalDate getFecha() {
-        return fechaJornada;
-    }
-
     public int getNumero() {
         return numero;
     }
 
-    public String getId() {
-        return id;
-    }
-
     public String getIdCarrera() {
-        return id;
+        return idCarrera;
     }
 
     public String getNombre() {

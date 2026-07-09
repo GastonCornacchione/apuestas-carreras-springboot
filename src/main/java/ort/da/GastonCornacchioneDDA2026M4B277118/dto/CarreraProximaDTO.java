@@ -26,8 +26,8 @@ public class CarreraProximaDTO {
         this.id = carrera.getId();
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
-        this.estado = carrera.getEstado().getNombre();
-        this.cantidadCaballos = carrera.getParticipaciones().size();
+        this.estado = carrera.getNombreEstado();
+        this.cantidadCaballos = carrera.getCantidadParticipaciones();
         this.totalApostado = carrera.calcularTotalApostado();
         this.cantidadApuestas = carrera.getApuestas().size();
         this.participaciones = carrera.getParticipaciones().stream()

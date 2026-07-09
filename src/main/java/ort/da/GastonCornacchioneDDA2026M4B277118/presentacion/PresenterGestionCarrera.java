@@ -2,16 +2,12 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.presentacion;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.GestionCarreraDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
-import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
-import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.EventoSistema;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SuscripcionObservador;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 public class PresenterGestionCarrera extends Presenter implements Observador, SuscripcionObservador {
 
@@ -53,7 +49,6 @@ public class PresenterGestionCarrera extends Presenter implements Observador, Su
     public void finalizarCarrera(Integer numeroParticipanteGanador) {
         ejecutarCasoUso(() -> {
             requerirAdministradorActual();
-            validarGanadorIndicado(numeroParticipanteGanador);
             Carrera carrera = sesion.requerirCarreraSeleccionada();
             observarCarrera(carrera);
             fachada.finalizarCarrera(carrera, numeroParticipanteGanador);
@@ -61,30 +56,9 @@ public class PresenterGestionCarrera extends Presenter implements Observador, Su
         });
     }
 
-    private void validarGanadorIndicado(Integer numeroParticipanteGanador) {
-        if (numeroParticipanteGanador == null || numeroParticipanteGanador < 1) {
-            throw new NegocioException("Debe indicar el caballo ganador de la carrera");
-        }
-    }
-
     @Override
     public void actualizar(Object evento) {
-        if (requiereActualizacionDiferida(evento)) {
-            enviarActualizacionDiferida();
-            return;
-        }
         enviarActualizacionGestion();
-    }
-
-    private boolean requiereActualizacionDiferida(Object evento) {
-        return evento instanceof EventoSistema eventoSistema
-                && (eventoSistema.es(EventoSistema.APUESTA_REGISTRADA)
-                        || eventoSistema.es(EventoSistema.DIVIDENDOS_ACTUALIZADOS));
-    }
-
-    private void enviarActualizacionDiferida() {
-        CompletableFuture.runAsync(this::enviarActualizacionGestion,
-                CompletableFuture.delayedExecutor(25, TimeUnit.MILLISECONDS));
     }
 
     private void enviarActualizacionGestion() {
@@ -94,7 +68,7 @@ public class PresenterGestionCarrera extends Presenter implements Observador, Su
             GestionCarreraDTO gestion = fachada.obtenerGestionCarrera(carrera);
             vista.mostrar(gestion);
             enviarSSE(MensajeSSE.ACTUALIZAR_GESTION_CARRERA, gestion);
-        } catch (Exception e) {
+        } catch (NegocioException e) {
             mostrarError(e);
         }
     }

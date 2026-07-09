@@ -19,7 +19,7 @@ public abstract class Observable {
         List.copyOf(observadores).forEach(observador -> observador.actualizar(evento));
     }
 
-    public List<Observador> getObservadores() {
-        return List.copyOf(observadores);
+    public int cantidadObservadores() {
+        return observadores.size();
     }
 }

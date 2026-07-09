@@ -43,7 +43,7 @@ class DisenoReglasNegocioTest {
 
     @Test
     void comisionDelDiezPorCientoAfectaElDividendo() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador jugadorUno = fachada.registrarJugador("J1", "jugador1", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));
@@ -97,7 +97,7 @@ class DisenoReglasNegocioTest {
 
     @Test
     void loginConContraseniaNullOVaciaDaAccesoDenegadoSinRomper() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok", BigDecimal.valueOf(1000));
 
         NegocioException conNull = assertThrows(NegocioException.class,
@@ -111,7 +111,7 @@ class DisenoReglasNegocioTest {
 
     @Test
     void confirmarApuestaConContraseniaNullOVaciaDaContraseniaIncorrectaSinRomper() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));

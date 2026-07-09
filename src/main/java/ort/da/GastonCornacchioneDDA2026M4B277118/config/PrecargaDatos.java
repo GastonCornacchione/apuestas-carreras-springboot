@@ -9,6 +9,7 @@ import java.util.List;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Caballo;
@@ -90,6 +91,6 @@ public class PrecargaDatos implements CommandLineRunner {
         return fachada.getModalidades().stream()
                 .filter(modalidad -> modalidad.getNombre().equalsIgnoreCase("Simple"))
                 .findFirst()
-                .orElseThrow();
+                .orElseThrow(() -> new NegocioException("No existe modalidad con ese nombre"));
     }
 }

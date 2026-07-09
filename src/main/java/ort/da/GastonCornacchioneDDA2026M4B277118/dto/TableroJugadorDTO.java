@@ -44,10 +44,6 @@ public class TableroJugadorDTO {
         return carrerasDisponiblesParaApostar;
     }
 
-    public List<CarreraApostableDTO> getCarrerasApostables() {
-        return carrerasDisponiblesParaApostar;
-    }
-
     public List<ModalidadDTO> getModalidadesDisponibles() {
         return modalidadesDisponibles;
     }

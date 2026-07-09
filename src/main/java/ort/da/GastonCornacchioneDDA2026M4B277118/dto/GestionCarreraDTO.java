@@ -29,7 +29,7 @@ public class GestionCarreraDTO {
         this.id = carrera.getId();
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
-        this.estado = carrera.getEstado().getNombre();
+        this.estado = carrera.getNombreEstado();
         this.admiteApuestas = carrera.admiteApuestas();
         this.finalizada = carrera.estaFinalizada();
         this.totalApostado = carrera.calcularTotalApostado();

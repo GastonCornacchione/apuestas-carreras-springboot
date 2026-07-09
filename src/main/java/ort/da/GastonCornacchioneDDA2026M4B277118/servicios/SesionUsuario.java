@@ -1,5 +1,7 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 
+import jakarta.servlet.http.HttpSessionBindingEvent;
+import jakarta.servlet.http.HttpSessionBindingListener;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -11,7 +13,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
 import ort.da.GastonCornacchioneDDA2026M4B277118.presentacion.ConexionNavegador;
 
-public class SesionUsuario {
+public class SesionUsuario implements HttpSessionBindingListener {
 
     public static final String PRESENTER_TABLERO_ADMIN = "PRESENTER_TABLERO_ADMIN";
     public static final String PRESENTER_GESTION_CARRERA = "PRESENTER_GESTION_CARRERA";
@@ -130,5 +132,10 @@ public class SesionUsuario {
     public void cerrarSuscripcionesObservadores() {
         suscripcionesObservadores.values().forEach(SuscripcionObservador::cerrar);
         suscripcionesObservadores.clear();
+    }
+
+    @Override
+    public void valueUnbound(HttpSessionBindingEvent event) {
+        cerrar();
     }
 }

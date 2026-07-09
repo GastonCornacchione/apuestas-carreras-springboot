@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.springframework.stereotype.Component;
+
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.CarreraFinalizadaDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.CarreraProximaDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroAdministradorDTO;
@@ -12,6 +14,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
 
+@Component
 public class JornadaServicio {
 
     public Jornada crearJornada(String id, String nombre, LocalDate fecha) {

@@ -34,7 +34,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterLoginAdminGuardaUsuarioEnSesion() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Administrador administrador = fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok");
@@ -51,7 +51,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterLoginJugadorGuardaUsuarioEnSesion() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
@@ -69,7 +69,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterTableroAdminCargaTablero() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Administrador administrador = fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok");
@@ -86,7 +86,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterTableroAdminAvanzarYRetrocederConUnaSolaJornadaNoRompe() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
@@ -104,7 +104,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterGestionCarreraAbreCierraYFinalizaDelegandoEnFachada() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
@@ -129,7 +129,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterGestionCarreraFinalizarSinGanadorDaMensajeDeLetra() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
@@ -143,7 +143,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterGestionCarreraFinalizarConCeroDaMensajeDeLetra() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
@@ -157,7 +157,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterGestionCarreraFinalizarCarreraNoCerradaMantieneMensajeDeEstado() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
@@ -171,7 +171,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterTableroJugadorIniciaApuestaYGuardaApuestaEnCursoEnSesion() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenarioAbierto(fachada);
@@ -187,7 +187,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterTableroJugadorSeleccionaCarreraPorIdAunqueCambieListaApostable() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
@@ -214,7 +214,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterConfirmarApuestaConfirmaYLimpiaApuestaEnCurso() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenarioAbierto(fachada);
@@ -230,7 +230,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterConfirmarApuestaDescartaYLimpiaApuestaEnCurso() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenarioAbierto(fachada);
@@ -245,7 +245,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterQueObservaCarreraRecibeEventoYActualizaVista() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenario(fachada);
@@ -262,7 +262,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterQueObservaJugadorRecibeEventoDeSaldoYActualizaVista() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         Escenario escenario = crearEscenarioAbierto(fachada);
@@ -278,7 +278,7 @@ class PresentersMvpTest {
 
     @Test
     void vistaRecibeMostrarErrorCuandoFachadaLanzaNegocioException() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         sesion.iniciar(fachada.registrarAdministrador("A1", "admin", "Admin Uno", "ok"));
@@ -290,7 +290,7 @@ class PresentersMvpTest {
 
     @Test
     void presenterTableroAdminSinAdministradorEnSesionDaAccesoDenegado() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         VistaPrueba vista = new VistaPrueba();
         fachada.crearJornada("J1", "Jornada", LocalDate.now());

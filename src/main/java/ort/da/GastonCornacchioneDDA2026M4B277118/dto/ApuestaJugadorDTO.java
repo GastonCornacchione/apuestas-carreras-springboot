@@ -4,7 +4,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
-import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Dividendo;
 
 public class ApuestaJugadorDTO {
 
@@ -27,17 +26,17 @@ public class ApuestaJugadorDTO {
         this.id = apuesta.getId();
         this.fecha = fecha;
         this.numeroCarrera = numeroCarrera;
-        this.nombreCarrera = apuesta.getCarrera().getNombre();
+        this.nombreCarrera = apuesta.getNombreCarrera();
         this.fechaHora = apuesta.getFechaHora();
-        this.numeroParticipante = apuesta.getParticipacion().getNumero();
-        this.nombreCaballo = apuesta.getParticipacion().getCaballo().getNombre();
-        this.modalidad = apuesta.getModalidad().getNombre();
+        this.numeroParticipante = apuesta.getNumeroParticipante();
+        this.nombreCaballo = apuesta.getNombreCaballo();
+        this.modalidad = apuesta.getNombreModalidad();
         this.monto = apuesta.getMonto();
         this.costo = apuesta.calcularCosto();
-        this.montoCobrado = apuesta.getPago() != null ? apuesta.getPago().getImporte().doubleValue() : null;
-        this.dividendoFinal = obtenerDividendoFinal(apuesta);
+        this.montoCobrado = apuesta.getMontoCobrado();
+        this.dividendoFinal = apuesta.getFactorDividendoFinal();
         this.estatus = estatus;
-        this.ganadora = apuesta.getCarrera().estaFinalizada() && apuesta.esGanadora();
+        this.ganadora = apuesta.estaFinalizada() && apuesta.esGanadora();
     }
 
     public String getId() {
@@ -84,10 +83,6 @@ public class ApuestaJugadorDTO {
         return montoCobrado;
     }
 
-    public Double getPago() {
-        return montoCobrado;
-    }
-
     public Double getDividendoFinal() {
         return dividendoFinal;
     }
@@ -98,12 +93,5 @@ public class ApuestaJugadorDTO {
 
     public boolean isGanadora() {
         return ganadora;
-    }
-
-    private Double obtenerDividendoFinal(Apuesta apuesta) {
-        Dividendo dividendoFinal = apuesta.getParticipacion().getDividendoFinal();
-        return dividendoFinal != null && dividendoFinal.getFactor() != null
-                ? dividendoFinal.getFactor().doubleValue()
-                : null;
     }
 }

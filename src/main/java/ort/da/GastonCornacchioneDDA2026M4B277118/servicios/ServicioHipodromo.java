@@ -3,6 +3,8 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Hipodromo;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.Jornada;
@@ -13,6 +15,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadSup
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadTriple;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
 
+@Component
 public class ServicioHipodromo {
 
     private final Hipodromo hipodromo;

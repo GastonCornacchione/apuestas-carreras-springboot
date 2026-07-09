@@ -56,10 +56,6 @@ public class TableroAdministradorDTO {
         return fechaJornada;
     }
 
-    public LocalDate getFecha() {
-        return fechaJornada;
-    }
-
     public double getTotalApostado() {
         return totalApostado;
     }

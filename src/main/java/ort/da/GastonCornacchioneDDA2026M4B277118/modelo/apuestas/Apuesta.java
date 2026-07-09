@@ -62,6 +62,34 @@ public class Apuesta {
         return participacion == ganador;
     }
 
+    public boolean estaFinalizada() {
+        return carrera.estaFinalizada();
+    }
+
+    public String getNombreCarrera() {
+        return carrera.getNombre();
+    }
+
+    public int getNumeroParticipante() {
+        return participacion.getNumero();
+    }
+
+    public String getNombreCaballo() {
+        return participacion.getCaballo().getNombre();
+    }
+
+    public String getNombreModalidad() {
+        return modalidad.getNombre();
+    }
+
+    public Double getMontoCobrado() {
+        return pago != null ? pago.getImporte().doubleValue() : null;
+    }
+
+    public Double getFactorDividendoFinal() {
+        return participacion.obtenerFactorDividendoFinalSiExiste();
+    }
+
     public String getId() {
         return id;
     }

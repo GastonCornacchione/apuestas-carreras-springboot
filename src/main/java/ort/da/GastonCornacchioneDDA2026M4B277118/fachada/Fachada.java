@@ -35,12 +35,13 @@ public class Fachada {
     private final ApuestaServicio apuestaServicio;
     private final ServicioHipodromo hipodromoServicio;
 
-    public Fachada() {
-        this.usuarioServicio = new UsuarioServicio();
-        this.jornadaServicio = new JornadaServicio();
-        this.carreraServicio = new CarreraServicio();
-        this.apuestaServicio = new ApuestaServicio();
-        this.hipodromoServicio = new ServicioHipodromo();
+    public Fachada(UsuarioServicio usuarioServicio, JornadaServicio jornadaServicio, CarreraServicio carreraServicio,
+            ApuestaServicio apuestaServicio, ServicioHipodromo hipodromoServicio) {
+        this.usuarioServicio = usuarioServicio;
+        this.jornadaServicio = jornadaServicio;
+        this.carreraServicio = carreraServicio;
+        this.apuestaServicio = apuestaServicio;
+        this.hipodromoServicio = hipodromoServicio;
     }
 
     public Administrador registrarAdministrador(String id, String nombreUsuario, String nombreCompleto) {
@@ -85,8 +86,8 @@ public class Fachada {
     }
 
     public Carrera crearCarrera(Jornada jornada, String id, String nombre, LocalDateTime fechaHora) {
-        Carrera carrera = carreraServicio.crearCarrera(id, nombre, fechaHora);
-        carrera.definirPorcentajeComision(hipodromoServicio.getPorcentajeComision());
+        Carrera carrera = carreraServicio.crearCarrera(id, nombre, fechaHora,
+                hipodromoServicio.getPorcentajeComision());
         jornadaServicio.agregarCarrera(jornada, carrera);
         return carrera;
     }
@@ -162,9 +163,8 @@ public class Fachada {
         carreraServicio.finalizarCarrera(carrera, ganador);
     }
 
-    public void finalizarCarrera(Carrera carrera, int numeroParticipanteGanador) {
-        Participacion ganador = carreraServicio.buscarParticipacionPorNumero(carrera, numeroParticipanteGanador);
-        carreraServicio.finalizarCarrera(carrera, ganador);
+    public void finalizarCarrera(Carrera carrera, Integer numeroParticipanteGanador) {
+        carreraServicio.finalizarCarrera(carrera, numeroParticipanteGanador);
     }
 
     public void marcarDividendoValido(Carrera carrera, Dividendo dividendo) {

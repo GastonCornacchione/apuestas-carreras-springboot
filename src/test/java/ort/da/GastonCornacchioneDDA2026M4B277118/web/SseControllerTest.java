@@ -96,7 +96,7 @@ class SseControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        assertEquals(1, fachada.obtenerJornadaActual().getObservadores().size());
+        assertEquals(1, fachada.obtenerJornadaActual().cantidadObservadores());
         sesionManagerWeb.cerrarSesionUsuario(session);
     }
 
@@ -325,7 +325,7 @@ class SseControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        assertEquals(1, fachada.obtenerJornadaActual().getObservadores().size());
+        assertEquals(1, fachada.obtenerJornadaActual().cantidadObservadores());
     }
 
     @Test
@@ -339,23 +339,23 @@ class SseControllerTest {
         Jornada actual = fachada.obtenerJornadaActual();
         Carrera primera = actual.getCarreras().get(0);
         Carrera segunda = actual.getCarreras().get(1);
-        int observadoresBasePrimera = primera.getObservadores().size();
-        int observadoresBaseSegunda = segunda.getObservadores().size();
+        int observadoresBasePrimera = primera.cantidadObservadores();
+        int observadoresBaseSegunda = segunda.cantidadObservadores();
 
         seleccionarCarrera(session, 1);
         mockMvc.perform(get("/admin/carrera").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        assertEquals(observadoresBasePrimera + 1, primera.getObservadores().size());
+        assertEquals(observadoresBasePrimera + 1, primera.cantidadObservadores());
 
         seleccionarCarrera(session, 2);
         mockMvc.perform(get("/admin/carrera").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
-        assertEquals(observadoresBasePrimera, primera.getObservadores().size());
-        assertEquals(observadoresBaseSegunda + 1, segunda.getObservadores().size());
+        assertEquals(observadoresBasePrimera, primera.cantidadObservadores());
+        assertEquals(observadoresBaseSegunda + 1, segunda.cantidadObservadores());
     }
 
     @Test
@@ -371,14 +371,14 @@ class SseControllerTest {
         ConexionNavegador conexion = sesionUsuario.obtenerConexionNavegador();
         conexion.conectar();
         Jornada actual = fachada.obtenerJornadaActual();
-        assertEquals(1, actual.getObservadores().size());
+        assertEquals(1, actual.cantidadObservadores());
 
         mockMvc.perform(post("/admin/logout").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.ok").value(true));
 
         assertFalse(conexion.estaConectada());
-        assertEquals(0, actual.getObservadores().size());
+        assertEquals(0, actual.cantidadObservadores());
     }
 
     private Carrera abrirPrimeraCarreraActual() {

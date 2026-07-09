@@ -1,5 +1,6 @@
 package ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.eventos.Observable;
 
 public abstract class Usuario extends Observable {
@@ -23,6 +24,14 @@ public abstract class Usuario extends Observable {
     public boolean tieneContrasenia(String contrasenia) {
         return this.contrasenia != null && contrasenia != null && !contrasenia.isEmpty()
                 && this.contrasenia.equals(contrasenia);
+    }
+
+    public Administrador comoAdministrador() {
+        throw new NegocioException("Acceso denegado");
+    }
+
+    public Jugador comoJugador() {
+        throw new NegocioException("Acceso denegado");
     }
 
     public String getId() {

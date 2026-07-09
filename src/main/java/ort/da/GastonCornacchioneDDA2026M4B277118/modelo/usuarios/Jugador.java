@@ -43,6 +43,11 @@ public class Jugador extends Usuario {
         return saldo.compareTo(BigDecimal.valueOf(monto)) >= 0;
     }
 
+    @Override
+    public Jugador comoJugador() {
+        return this;
+    }
+
     private void validarSaldoSuficiente(double monto) {
         if (!tieneSaldoSuficiente(monto)) {
             throw new NegocioException("Saldo insuficiente");

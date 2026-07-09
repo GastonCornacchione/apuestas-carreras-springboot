@@ -53,9 +53,9 @@ public class Carrera extends Observable {
         validarApuesta(apuesta);
         apuesta.getJugador().debitar(apuesta.calcularCosto());
         agregarApuesta(apuesta);
-        notificarEvento(EventoSistema.APUESTA_REGISTRADA);
         recalcularDividendos();
         actualizarEstadoPorDividendos();
+        notificarEvento(EventoSistema.APUESTA_REGISTRADA);
         return apuesta;
     }
 
@@ -227,6 +227,10 @@ public class Carrera extends Observable {
         return estado;
     }
 
+    public String getNombreEstado() {
+        return estado.getNombre();
+    }
+
     public Participacion getGanador() {
         return ganador;
     }
@@ -237,6 +241,10 @@ public class Carrera extends Observable {
 
     public List<Participacion> getParticipaciones() {
         return List.copyOf(participaciones);
+    }
+
+    public int getCantidadParticipaciones() {
+        return participaciones.size();
     }
 
     public List<Dividendo> getDividendos() {

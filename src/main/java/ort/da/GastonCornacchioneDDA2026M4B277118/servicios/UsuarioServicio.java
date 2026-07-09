@@ -3,11 +3,14 @@ package ort.da.GastonCornacchioneDDA2026M4B277118.servicios;
 import java.math.BigDecimal;
 import java.util.List;
 
+import org.springframework.stereotype.Component;
+
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
 
+@Component
 public class UsuarioServicio {
 
     public Administrador crearAdministrador(String id, String nombreUsuario, String nombreCompleto) {

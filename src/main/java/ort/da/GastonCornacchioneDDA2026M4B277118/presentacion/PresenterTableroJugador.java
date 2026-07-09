@@ -5,6 +5,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.dto.TableroJugadorDTO;
 import java.util.ArrayList;
 import java.util.List;
 
+import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.apuestas.Apuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Carrera;
@@ -59,13 +60,13 @@ public class PresenterTableroJugador extends Presenter implements Observador, Su
             TableroJugadorDTO tablero = fachada.obtenerTableroJugador(jugador);
             vista.mostrar(tablero);
             enviarSSE(MensajeSSE.ACTUALIZAR_TABLERO_JUGADOR, tablero);
-        } catch (Exception e) {
+        } catch (NegocioException e) {
             mostrarError(e);
         }
     }
 
     private Jugador requerirJugador() {
-        return Jugador.class.cast(getUsuarioActual());
+        return requerirJugadorActual();
     }
 
     private void observarJugador(Jugador jugador) {

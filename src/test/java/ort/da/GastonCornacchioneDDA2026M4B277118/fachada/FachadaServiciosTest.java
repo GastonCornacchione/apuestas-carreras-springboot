@@ -34,7 +34,7 @@ class FachadaServiciosTest {
 
     @Test
     void loginAdministradorCorrecto() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Administrador administrador = fachada.registrarAdministrador("A1", "admin", "Admin Uno", "secreta");
 
         Administrador autenticado = fachada.loginAdministrador("admin", "secreta");
@@ -44,7 +44,7 @@ class FachadaServiciosTest {
 
     @Test
     void loginJugadorCorrecto() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "secreta",
                 BigDecimal.valueOf(1000));
 
@@ -55,7 +55,7 @@ class FachadaServiciosTest {
 
     @Test
     void loginIncorrectoDaAccesoDenegado() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         fachada.registrarJugador("J1", "jugador", "Jugador Uno", "secreta", BigDecimal.valueOf(1000));
 
         NegocioException exception = assertThrows(NegocioException.class,
@@ -66,7 +66,7 @@ class FachadaServiciosTest {
 
     @Test
     void obtenerJornadaActual() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         fachada.crearJornada("J0", "Anterior", LocalDate.now().minusDays(1));
         Jornada jornadaActual = fachada.crearJornada("J1", "Actual", LocalDate.now());
         fachada.crearJornada("J2", "Siguiente", LocalDate.now().plusDays(1));
@@ -76,7 +76,7 @@ class FachadaServiciosTest {
 
     @Test
     void obtenerJornadaActualSinJornadaDeHoyUsaAnteriorYNoFutura() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada anteriorLejana = fachada.crearJornada("J0", "Anterior lejana", LocalDate.now().minusDays(10));
         Jornada anteriorCercana = fachada.crearJornada("J1", "Anterior cercana", LocalDate.now().minusDays(1));
         fachada.crearJornada("J2", "Futura", LocalDate.now().plusDays(1));
@@ -87,7 +87,7 @@ class FachadaServiciosTest {
 
     @Test
     void obtenerJornadaActualNoUsaFuturaComoFallback() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         fachada.crearJornada("J1", "Futura", LocalDate.now().plusDays(1));
 
         NegocioException exception = assertThrows(NegocioException.class, fachada::obtenerJornadaActual);
@@ -97,7 +97,7 @@ class FachadaServiciosTest {
 
     @Test
     void tableroAdministradorConTotales() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador ganador = fachada.registrarJugador("J1", "ganador", "Jugador Ganador", "ok",
                 BigDecimal.valueOf(1000));
@@ -142,7 +142,7 @@ class FachadaServiciosTest {
 
     @Test
     void tableroJugadorConSaldoApuestasYCarrerasApostables() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));
@@ -170,7 +170,7 @@ class FachadaServiciosTest {
 
     @Test
     void buscarCarreraApostablePorIdNoDependeDelNumeroDeJornadaNiDelOrden() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornadaActual = fachada.crearJornada("J1", "Actual", LocalDate.now());
         Jornada jornadaFutura = fachada.crearJornada("J2", "Futura", LocalDate.now().plusDays(1));
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
@@ -203,7 +203,7 @@ class FachadaServiciosTest {
 
     @Test
     void iniciarApuestaDevuelveConfirmacionConCostoYPosiblePago() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));
@@ -225,7 +225,7 @@ class FachadaServiciosTest {
 
     @Test
     void gestionCarreraIncluyeNumeroDeCarrera() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         crearCarreraConDividendos(fachada, jornada, "C1", BigDecimal.ZERO);
         EscenarioCarrera escenario = crearCarreraConDividendos(fachada, jornada, "C2", BigDecimal.ZERO);
@@ -237,7 +237,7 @@ class FachadaServiciosTest {
 
     @Test
     void confirmarApuestaSinApuestaEnCursoDaNoHayApuestaEnCurso() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));
 
@@ -249,7 +249,7 @@ class FachadaServiciosTest {
 
     @Test
     void confirmarApuestaConContraseniaIncorrectaDaContraseniaIncorrecta() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         Jornada jornada = fachada.crearJornada("J1", "Jornada", LocalDate.now());
         Jugador jugador = fachada.registrarJugador("J1", "jugador", "Jugador Uno", "ok",
                 BigDecimal.valueOf(1000));

@@ -4,7 +4,7 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.dto.MensajeSSE;
 import ort.da.GastonCornacchioneDDA2026M4B277118.fachada.Fachada;
 import ort.da.GastonCornacchioneDDA2026M4B277118.excepciones.NegocioException;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Administrador;
-import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Usuario;
+import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 import ort.da.GastonCornacchioneDDA2026M4B277118.servicios.SesionUsuario;
 
 public abstract class Presenter {
@@ -26,22 +26,21 @@ public abstract class Presenter {
     protected void ejecutarCasoUso(Runnable accion) {
         try {
             accion.run();
-        } catch (Exception e) {
+        } catch (NegocioException e) {
             mostrarError(e);
         }
     }
 
-    protected Usuario getUsuarioActual() {
-        return sesion.requerirUsuarioActual();
+    protected Administrador requerirAdministradorActual() {
+        return sesion.getUsuarioActual()
+                .orElseThrow(() -> new NegocioException("Acceso denegado"))
+                .comoAdministrador();
     }
 
-    protected Administrador requerirAdministradorActual() {
-        Usuario usuario = sesion.getUsuarioActual()
-                .orElseThrow(() -> new NegocioException("Acceso denegado"));
-        if (!(usuario instanceof Administrador administrador)) {
-            throw new NegocioException("Acceso denegado");
-        }
-        return administrador;
+    protected Jugador requerirJugadorActual() {
+        return sesion.getUsuarioActual()
+                .orElseThrow(() -> new NegocioException("Acceso denegado"))
+                .comoJugador();
     }
 
     protected void enviarSSE(String comando, Object datos) {

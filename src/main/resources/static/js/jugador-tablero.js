@@ -53,7 +53,7 @@ function renderTablero(tablero) {
     document.getElementById("total-apostado").textContent = CommandDispatcher.formatearMoneda(tablero.totalApostado);
     document.getElementById("total-ganado").textContent = CommandDispatcher.formatearMoneda(tablero.totalGanado);
 
-    const carreras = tablero.carrerasDisponiblesParaApostar || tablero.carrerasApostables || [];
+    const carreras = tablero.carrerasDisponiblesParaApostar || [];
     const modalidades = tablero.modalidadesDisponibles || [];
     renderCarreras(carreras);
     renderModalidades(modalidades);
@@ -90,7 +90,7 @@ function renderCarreras(carreras) {
         const name = document.createElement("h3");
         name.textContent = carrera.nombre || "Carrera";
         const date = document.createElement("p");
-        date.textContent = CommandDispatcher.formatearFecha(carrera.fechaJornada || carrera.fecha || carrera.fechaHora);
+        date.textContent = CommandDispatcher.formatearFecha(carrera.fechaJornada || carrera.fechaHora);
         title.appendChild(name);
         title.appendChild(date);
 
@@ -180,7 +180,7 @@ function renderFormularioApuesta(carreras, modalidades) {
 function actualizarCaballosSeleccionables() {
     const caballoSelect = document.getElementById("caballo-select");
     const idCarrera = document.getElementById("carrera-select").value;
-    const carreras = tableroActual.carrerasDisponiblesParaApostar || tableroActual.carrerasApostables || [];
+    const carreras = tableroActual.carrerasDisponiblesParaApostar || [];
     const carrera = carreras.find((item) => obtenerIdCarrera(item) === idCarrera);
 
     caballoSelect.replaceChildren();
@@ -232,11 +232,11 @@ function renderApuestas(apuestas) {
 }
 
 function obtenerIdCarrera(carrera) {
-    return String(carrera.idCarrera || carrera.id || "");
+    return String(carrera.idCarrera || "");
 }
 
 function textoCarrera(carrera) {
-    const fecha = CommandDispatcher.formatearFecha(carrera.fechaJornada || carrera.fecha || carrera.fechaHora);
+    const fecha = CommandDispatcher.formatearFecha(carrera.fechaJornada || carrera.fechaHora);
     return `${carrera.numero} - ${fecha} - ${carrera.nombre || "Carrera"}`;
 }
 

@@ -35,8 +35,8 @@ public class CarreraFinalizadaDTO {
         this.nombre = carrera.getNombre();
         this.fechaHora = carrera.getFechaHora();
         this.fechaHoraFinalizacion = carrera.getFechaHoraFinalizacion();
-        this.estado = carrera.getEstado().getNombre();
-        this.cantidadCaballos = carrera.getParticipaciones().size();
+        this.estado = carrera.getNombreEstado();
+        this.cantidadCaballos = carrera.getCantidadParticipaciones();
         this.numeroGanador = ganador != null ? ganador.getNumero() : null;
         this.nombreCaballoGanador = ganador != null ? ganador.getCaballo().getNombre() : null;
         this.dividendoFinalGanador = obtenerDividendoFinal(ganador);
@@ -83,10 +83,6 @@ public class CarreraFinalizadaDTO {
     }
 
     public String getNombreCaballoGanador() {
-        return nombreCaballoGanador;
-    }
-
-    public String getGanador() {
         return nombreCaballoGanador;
     }
 

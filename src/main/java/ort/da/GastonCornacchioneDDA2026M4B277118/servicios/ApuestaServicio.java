@@ -7,6 +7,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.springframework.stereotype.Component;
+
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ApuestaJugadorDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.CarreraApostableDTO;
 import ort.da.GastonCornacchioneDDA2026M4B277118.dto.ConfirmacionApuestaDTO;
@@ -20,9 +22,14 @@ import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.carreras.Participacion;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.modalidades.ModalidadApuesta;
 import ort.da.GastonCornacchioneDDA2026M4B277118.modelo.usuarios.Jugador;
 
+@Component
 public class ApuestaServicio {
 
-    private final UsuarioServicio usuarioServicio = new UsuarioServicio();
+    private final UsuarioServicio usuarioServicio;
+
+    public ApuestaServicio(UsuarioServicio usuarioServicio) {
+        this.usuarioServicio = usuarioServicio;
+    }
 
     public Apuesta crearApuesta(String id, Jugador jugador, Carrera carrera, ModalidadApuesta modalidad,
             List<Participacion> selecciones, BigDecimal importe) {
@@ -45,9 +52,8 @@ public class ApuestaServicio {
         Double dividendoActual = apuestaEnCurso.getParticipacion().obtenerFactorDividendoActualSiExiste();
         Double posiblePago = dividendoActual != null ? apuestaEnCurso.calcularPagoPotencial() : null;
         return new ConfirmacionApuestaDTO(apuestaEnCurso.getId(), numeroCarrera,
-                apuestaEnCurso.getCarrera().getNombre(), apuestaEnCurso.getParticipacion().getNumero(),
-                apuestaEnCurso.getParticipacion().getCaballo().getNombre(),
-                apuestaEnCurso.getModalidad().getNombre(),
+                apuestaEnCurso.getNombreCarrera(), apuestaEnCurso.getNumeroParticipante(),
+                apuestaEnCurso.getNombreCaballo(), apuestaEnCurso.getNombreModalidad(),
                 dividendoActual, apuestaEnCurso.getMonto(), apuestaEnCurso.calcularCosto(), posiblePago);
     }
 
@@ -72,8 +78,9 @@ public class ApuestaServicio {
         List<ApuestaJugadorDTO> apuestas = apuestasOrdenadas(jugador, jornadas);
         double totalApostado = jugador.getApuestas().stream().mapToDouble(Apuesta::calcularCosto).sum();
         double totalGanado = jugador.getApuestas().stream()
-                .filter(apuesta -> apuesta.getPago() != null)
-                .mapToDouble(apuesta -> apuesta.getPago().getImporte().doubleValue())
+                .map(Apuesta::getMontoCobrado)
+                .filter(montoCobrado -> montoCobrado != null)
+                .mapToDouble(Double::doubleValue)
                 .sum();
         List<ModalidadDTO> modalidadesDisponibles = modalidades.stream()
                 .map(ModalidadDTO::new)
@@ -113,7 +120,7 @@ public class ApuestaServicio {
     }
 
     private String estatus(Apuesta apuesta) {
-        return apuesta.getCarrera().estaFinalizada() ? "Finalizada" : "Por correr";
+        return apuesta.estaFinalizada() ? "Finalizada" : "Por correr";
     }
 
     private LocalDate fechaJornada(List<Jornada> jornadas, Carrera carrera) {

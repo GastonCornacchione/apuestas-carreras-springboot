@@ -30,7 +30,7 @@ class MensajeSsePresenterTest {
 
     @Test
     void presenterEnviaMensajeSseConDtoPlano() {
-        Fachada fachada = new Fachada();
+        Fachada fachada = ort.da.GastonCornacchioneDDA2026M4B277118.TestFachadas.nueva();
         SesionUsuario sesion = new SesionUsuario();
         ConexionCaptura conexion = new ConexionCaptura();
         sesion.setConexionNavegador(conexion);
